@@ -45,7 +45,7 @@ export default async function setup() {
     // Só o texto do Prisma: a mensagem original repete o comando, com a senha.
     const { stdout, stderr } = error as { stdout: Buffer; stderr: Buffer };
     throw new Error(
-      `As migrações falharam no banco de testes:\n${stdout}${stderr}`,
+      `As migrações falharam no banco de testes:\n${stdout.toString()}${stderr.toString()}`,
     );
   }
 }
