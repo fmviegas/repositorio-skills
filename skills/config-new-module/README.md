@@ -95,6 +95,8 @@ O endpoint responde:
 { "message": "billing module is working" }
 ```
 
+Se o projeto tiver login (com o `AuthenticationModule`, do `@nestjs/authentication`), esse endpoint sai com `@Public()`, para continuar respondendo sem login. As outras rotas que você criar no módulo exigem login.
+
 A parte do backend não tem testes nem service.
 
 ### Dependência do pacote shared
@@ -189,3 +191,4 @@ A skill mora no repositório `repositorio-skills`. Cada projeto que a usa tem um
 | 2026-12-23 | `(este commit)` | Se existir `packages/shared`, o módulo novo depende dele. |
 | 2026-12-25 | `(repositorio-skills)` | A skill sai de `novo-projeto/.agents/skills` e passa a morar em `repositorio-skills/skills`. Os commits das linhas anteriores são do repositório `novo-projeto`. |
 | 2026-12-26 | `(este commit)` | Em projetos com a `config-prisma`, a pré-verificação confere se o banco responde, em vez de falhar no fim com o módulo já criado. |
+| 2026-12-26 | `(este commit)` | Em projetos com login, o `GET /<nome>` sai com `@Public()`. |

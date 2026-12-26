@@ -76,7 +76,7 @@ Opções: `--name` (obrigatório), `--project`, `--check` (só a pré-verificaç
 
 1. **Pré-verificação:** nome válido; `apps/backend/src/app.module.ts` existe; Nest CLI instalado; a pasta do módulo, o nome da classe no `app.module.ts` e a rota `/<nome>` ainda não estão em uso. Se o backend usa o Prisma (`src/prisma/prisma.service.ts`), o banco da `DATABASE_URL` precisa responder, porque a etapa 5 sobe o servidor; com `--skip-verify`, não confere.
 2. Roda `nest generate module modules/<nome>` e `nest generate controller modules/<nome> --no-spec`. É o próprio Nest CLI que registra o controller no módulo e o módulo no `AppModule`.
-3. Troca o controller vazio gerado pelo template `assets-nest/controller.ts`: `GET /<nome>` retorna `{ "message": "<nome> module is working" }`.
+3. Troca o controller vazio gerado pelo template `assets-nest/controller.ts`: `GET /<nome>` retorna `{ "message": "<nome> module is working" }`. Se o projeto tem login (algum arquivo do backend usa `AuthenticationModule.forRoot` ou `forRootAsync`), põe `@Public()` nessa rota, porque ali toda rota exige login por padrão.
 4. Confere os dois registros.
 5. Compila o backend, sobe numa porta livre (não mexe em um backend que já esteja na 4000), chama o endpoint e encerra.
 
@@ -84,7 +84,7 @@ Não cria testes nem service: só o módulo e o controller.
 
 ## Depois de rodar
 
-- **Sucesso:** diga onde o módulo ficou, o nome do pacote, se ele passou a depender do shared (a linha `shared:` da pré-verificação diz isso) e como importá-lo (`import { moduleInfo } from '@namespace/nome'`) no frontend ou no backend. Diga também quais arquivos da raiz mudaram (`package.json`, `turbo.json` e os dois `package.json` dos apps). Se criou o módulo do backend, diga também a pasta, o endpoint `GET /<nome>` e que o `apps/backend/src/app.module.ts` mudou.
+- **Sucesso:** diga onde o módulo ficou, o nome do pacote, se ele passou a depender do shared (a linha `shared:` da pré-verificação diz isso) e como importá-lo (`import { moduleInfo } from '@namespace/nome'`) no frontend ou no backend. Diga também quais arquivos da raiz mudaram (`package.json`, `turbo.json` e os dois `package.json` dos apps). Se criou o módulo do backend, diga também a pasta, o endpoint `GET /<nome>` e que o `apps/backend/src/app.module.ts` mudou. Se a rota saiu com `@Public()`, avise que só ela é pública: as próximas rotas do módulo vão exigir login.
 - **Falha na etapa 1:** nada foi criado. Repasse o motivo e corrija a entrada com o usuário. Se o módulo já existir, é trabalho do usuário: **nunca ofereça apagar.**
 - **Falha numa etapa posterior:** a última linha diz `FAILED at step N/9: <motivo>` (`N/5` no `new-nest-module.mjs`). Repasse essa linha e não termine os passos à mão. A pasta do módulo e as edições nos `package.json` ficam no lugar para inspeção. Pergunte antes de desfazê-las (`git checkout` dos JSON e remoção só de `modules/<nome>`, que este run criou). No backend, o que desfazer é `apps/backend/src/modules/<nome>` e a edição no `app.module.ts`.
 

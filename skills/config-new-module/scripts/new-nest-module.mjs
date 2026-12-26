@@ -147,11 +147,15 @@ step(`Escrever o controller padrão (GET /${name})`);
 const controllerFile = path.join(moduleDir, `${name}.controller.ts`);
 const moduleFile = path.join(moduleDir, `${name}.module.ts`);
 for (const f of [controllerFile, moduleFile]) if (!fs.existsSync(f)) fail(`o Nest CLI não gerou ${f}`);
-fs.writeFileSync(
-  controllerFile,
-  fs.readFileSync(TEMPLATE, 'utf8').replaceAll('__MODULE_NAME__', name).replaceAll('__CLASS_NAME__', className),
-);
-console.log(`  ~ ${relDir}/${name}.controller.ts`);
+// Com o AuthenticationModule, toda rota exige login: esta, que só diz se o módulo está no ar, fica pública.
+const hasLogin = listTs(src).some((f) => /\bAuthenticationModule\.forRoot(Async)?\(/.test(fs.readFileSync(f, 'utf8')));
+let controller = fs.readFileSync(TEMPLATE, 'utf8').replaceAll('\r\n', '\n');
+if (hasLogin) {
+  controller = `import { Public } from '@nestjs/authentication';\n${controller.replace('  @Get()\n', '  @Public()\n  @Get()\n')}`;
+  if (!controller.includes('  @Public()\n  @Get()\n')) fail(`não encontrei o @Get() em ${TEMPLATE} para pôr o @Public()`);
+}
+fs.writeFileSync(controllerFile, controller.replaceAll('__MODULE_NAME__', name).replaceAll('__CLASS_NAME__', className));
+console.log(`  ~ ${relDir}/${name}.controller.ts${hasLogin ? ' (com @Public(): o projeto exige login por padrão)' : ''}`);
 
 step('Conferir o registro do controller e do módulo');
 // Precisa aparecer pelo menos duas vezes: no import e no decorator.
