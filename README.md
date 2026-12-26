@@ -2,22 +2,71 @@
 
 Skills do Claude Code criadas por nós. Cada skill fica numa pasta própria dentro de `skills/`, com um `SKILL.md` (instruções para o Claude) e um `README.md` (guia em português, com histórico de mudanças).
 
+O começo do nome diz onde a skill trabalha: `config-` prepara o projeto, `module-` cria o domínio em `modules/`, `shared-` mexe no `packages/shared` e `backend-` mexe no `apps/backend`.
+
+## Como usar, na ordem
+
+Basta pedir ao Claude com as suas palavras. Para escolher a skill você mesmo, digite `/` e o nome dela, como em `/module-entity`. Clique no nome para ver o guia completo.
+
+### 1. Uma vez por projeto
+
+| Ordem | Skill | Exemplo de pedido |
+|---|---|---|
+| 1 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | "cria o projeto loja com o namespace @loja" |
+| 2 | [`config-prisma`](skills/config-prisma/README.md) | "prepara o banco do projeto" |
+
+### 2. Uma vez por módulo
+
+| Ordem | Skill | Exemplo de pedido |
+|---|---|---|
+| 3 | [`config-new-module`](skills/config-new-module/README.md) | "cria o módulo catalog" |
+
+### 3. Para cada funcionalidade
+
+| Ordem | Skill | Exemplo de pedido |
+|---|---|---|
+| 4 | [`module-entity`](skills/module-entity/README.md) | "cria a entidade Product no catalog, com código único, nome e preço" |
+| 5 | [`module-use-case`](skills/module-use-case/README.md) | "cria o caso de uso para cadastrar produto; o código não pode repetir" |
+| 6 | [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | "cria a tabela do Product" |
+| 7 | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | "implementa o ProductRepository com o Prisma" |
+| 8 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | "cria as rotas de produto; só quem está logado cadastra" |
+
+Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, por exemplo, costuma pedir só o 5, o 7 e o 8. Um campo novo pede o 4, o 6 e o 7.
+
+### Só quando precisar
+
+| Skill | Quando | Exemplo de pedido |
+|---|---|---|
+| [`config-shared`](skills/config-shared/README.md) | Projeto antigo, sem `packages/shared`. A `config-project-fullstack` já faz isso nos novos | "adiciona o shared neste projeto" |
+| [`shared-validation-rule`](skills/shared-validation-rule/README.md) | Nenhuma regra pronta serve, e a nova vale para vários módulos | "cria uma regra que recusa itens repetidos" |
+| [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Um caso de uso depende de um serviço externo. Entre os passos 7 e 8 | "implementa o AddressLookup com o ViaCEP" |
+
+Nenhuma skill cria login ainda. As rotas da `backend-nest-controller` funcionam com e sem ele, mas sem login ficam abertas.
+
+## O que cada uma faz
+
 | Skill | O que faz |
 |---|---|
 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | Cria do zero um monorepo Turborepo com Next.js (porta 3000) e NestJS (porta 4000), já com o `packages/shared` |
-| [`config-new-module`](skills/config-new-module/README.md) | Cria um módulo de negócio num monorepo existente e o módulo NestJS correspondente |
-| [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend. A `config-project-fullstack` já usa esta skill |
+| [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend |
 | [`config-prisma`](skills/config-prisma/README.md) | Prepara o banco do backend: Prisma 8, Postgres no Docker, conexão no NestJS e scripts `db:*` |
+| [`config-new-module`](skills/config-new-module/README.md) | Cria um módulo de negócio num monorepo existente e o módulo NestJS correspondente |
+| [`module-entity`](skills/module-entity/README.md) | Cria uma entidade de domínio, com validação e testes |
+| [`module-use-case`](skills/module-use-case/README.md) | Cria um caso de uso e a interface do repositório, com testes sem banco |
+| [`shared-validation-rule`](skills/shared-validation-rule/README.md) | Cria uma regra de validação reutilizável no `packages/shared` |
 | [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | Cria ou atualiza as tabelas de um módulo a partir das entidades dele |
 | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | Implementa uma interface de repositório com o Prisma, com testes num banco de verdade |
+| [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Implementa a ligação com um serviço externo, com testes sem internet |
+| [`backend-nest-controller`](skills/backend-nest-controller/README.md) | Cria as rotas HTTP de um caso de uso, com testes |
 
 ## Usar uma skill num projeto
 
-O Claude Code só encontra skills em `.claude/skills` do projeto aberto. Para usar uma skill daqui, crie um link (*junction* do Windows) no projeto. No PowerShell, a partir da raiz do projeto:
+O Claude Code só encontra skills em `.claude/skills` do projeto aberto. Para usar uma skill daqui, crie um link (*junction* do Windows) no projeto. No PowerShell, a partir da raiz do projeto, isto cria os que faltam:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .claude\skills
-foreach ($skill in 'config-project-fullstack', 'config-new-module', 'config-shared', 'config-prisma', 'backend-prisma-tables', 'backend-prisma-repository') {
+foreach ($skill in (Get-ChildItem D:\Projetos\repositorio-skills\skills -Directory).Name) {
+    if (Test-Path ".claude\skills\$skill") { continue }
     New-Item -ItemType Junction -Path ".claude\skills\$skill" -Target "D:\Projetos\repositorio-skills\skills\$skill"
 }
 ```
@@ -30,6 +79,6 @@ Para remover o link sem apagar a skill, use `cmd /c rmdir .claude\skills\<skill>
 
 1. Crie `skills/<nome>/SKILL.md` e `skills/<nome>/README.md`.
 2. Nos comandos do `SKILL.md`, não use caminhos relativos ao projeto (como `.agents/skills/...`). Use a pasta da própria skill (`<skill-dir>`), porque ela pode ser usada em qualquer projeto.
-3. Acrescente a skill na tabela acima.
+3. Acrescente a skill nas duas tabelas acima: na ordem de uso e em "O que cada uma faz".
    Uma skill pode chamar o script de outra pelo caminho da pasta vizinha (`../<outra-skill>/scripts/...`), como a `config-project-fullstack` faz com a `config-shared`. Por isso, as skills devem ficar juntas em `skills/`.
 4. Toda mudança numa skill atualiza o `README.md` dela, incluindo uma linha no histórico de mudanças.
