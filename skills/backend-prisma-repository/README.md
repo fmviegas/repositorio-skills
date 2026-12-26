@@ -39,3 +39,4 @@ A skill não altera o domínio, não cria tabelas e não cria endpoints.
 | 2026-12-26 | `(este commit)` | Primeira versão, para o Prisma 8. Baseada na skill de mesmo nome do projeto de referência, com erros do domínio, a nossa paginação, tipos sem `any` e testes com banco real |
 | 2026-12-26 | `(este commit)` | O aviso sobre o CI só aparece se o `ci.yml` não rodar o `test:db` |
 | 2026-12-26 | `(este commit)` | Regras e testes para campo opcional, `Decimal` e mais de um campo único, que faltaram ao testar a skill com um `Product` |
+| 2026-12-26 | `(este commit)` | O teste de exemplo confere também a mensagem do valor repetido |
