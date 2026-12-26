@@ -7,6 +7,9 @@ Skills do Claude Code criadas por nós. Cada skill fica numa pasta própria dent
 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | Cria do zero um monorepo Turborepo com Next.js (porta 3000) e NestJS (porta 4000), já com o `packages/shared` |
 | [`config-new-module`](skills/config-new-module/README.md) | Cria um módulo de negócio num monorepo existente e o módulo NestJS correspondente |
 | [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend. A `config-project-fullstack` já usa esta skill |
+| [`config-prisma`](skills/config-prisma/README.md) | Prepara o banco do backend: Prisma 8, Postgres no Docker, conexão no NestJS e scripts `db:*` |
+| [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | Cria ou atualiza as tabelas de um módulo a partir das entidades dele |
+| [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | Implementa uma interface de repositório com o Prisma, com testes num banco de verdade |
 
 ## Usar uma skill num projeto
 
@@ -14,7 +17,7 @@ O Claude Code só encontra skills em `.claude/skills` do projeto aberto. Para us
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .claude\skills
-foreach ($skill in 'config-project-fullstack', 'config-new-module', 'config-shared') {
+foreach ($skill in 'config-project-fullstack', 'config-new-module', 'config-shared', 'config-prisma', 'backend-prisma-tables', 'backend-prisma-repository') {
     New-Item -ItemType Junction -Path ".claude\skills\$skill" -Target "D:\Projetos\repositorio-skills\skills\$skill"
 }
 ```
