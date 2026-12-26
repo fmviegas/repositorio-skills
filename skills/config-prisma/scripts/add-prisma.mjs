@@ -197,6 +197,39 @@ function appendLines(file, lines) {
   fs.writeFileSync(file, `${text}${gap}${missing.join(eol)}${eol}`);
 }
 
+/** O ci.yml do projeto: na raiz dele ou, se o projeto for uma subpasta, na raiz do repositório git. */
+function findCi(root) {
+  const inside = path.join(root, '.github', 'workflows', 'ci.yml');
+  if (fs.existsSync(inside)) return inside;
+  const git = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: root, encoding: 'utf8' });
+  if (git.status !== 0) return null;
+  const top = fs.realpathSync.native(git.stdout.trim());
+  const file = path.join(top, '.github', 'workflows', 'ci.yml');
+  if (!fs.existsSync(file)) return null;
+  // Só serve se os comandos dele rodarem na pasta deste projeto.
+  const folder = path.relative(top, fs.realpathSync.native(root)).replaceAll('\\', '/');
+  const dirs = [...read(file).matchAll(/^[ \t]*working-directory:[ \t]*['"]?([^'"\s]+)/gm)].map((m) => m[1].replace(/^\.\//, '').replace(/\/$/, ''));
+  return dirs.includes(folder) ? file : null;
+}
+
+/** Acrescenta os testes com banco depois do test:e2e. Null se o arquivo não tiver o formato esperado. */
+function addDatabaseTestsToCi(text) {
+  if (/test:db|DATABASE_URL|postgres/i.test(text)) return null;
+  const steps = [...text.matchAll(/^([ \t]*)- run: npm run test:e2e[ \t]*(?=\r?$)/gm)];
+  if (steps.length !== 1) return null;
+  const [{ index, 0: line, 1: indent }] = steps;
+  const eol = eolOf(text);
+  const added = [
+    '# Por último: os testes acima têm de passar sem banco e sem .env.',
+    '# É o mesmo Postgres do desenvolvimento, do docker-compose.yml do backend.',
+    '- run: cp apps/backend/.env.example apps/backend/.env',
+    '- run: npm run db:start -w apps/backend',
+    '- run: npm run test:db -w apps/backend',
+  ].map((l) => `${eol}${indent}${l}`);
+  const end = index + line.length;
+  return `${text.slice(0, end)}${added.join('')}${text.slice(end)}`;
+}
+
 /** Sobe o servidor compilado numa porta livre e espera ele responder. */
 async function checkServer(backendDir) {
   let port = 4100;
@@ -327,7 +360,7 @@ for (const f of [envExample, envFile]) {
 }
 console.log('  .env e .env.example: + DATABASE_URL');
 
-step('Arquivos gerados: fim de linha no git e Prettier');
+step('CI, git e Prettier');
 appendLines(path.join(backendDir, '.gitattributes'), [
   'src/prisma/contract.json text eol=lf linguist-generated',
   'src/prisma/contract.d.ts text eol=lf linguist-generated',
@@ -335,6 +368,14 @@ appendLines(path.join(backendDir, '.gitattributes'), [
 ]);
 appendLines(path.join(root, '.prettierignore'), ['apps/backend/migrations/', 'apps/backend/src/prisma/contract.d.ts']);
 console.log('  apps/backend/.gitattributes e .prettierignore');
+const ciFile = findCi(root);
+const ciEdited = ciFile && addDatabaseTestsToCi(read(ciFile));
+if (ciEdited) {
+  fs.writeFileSync(ciFile, ciEdited);
+  console.log(`  ${ciFile}: + testes com banco (test:db)`);
+} else {
+  console.log(`  ${ciFile ?? 'ci.yml'}: ${ciFile ? 'formato não reconhecido' : 'não encontrado'}, sem mudanças`);
+}
 
 step('Dependências e scripts db:* no backend; npm install');
 pkg.scripts = { ...pkg.scripts, ...SCRIPTS };
@@ -372,3 +413,4 @@ console.log(
   `\nSUCCESS: Prisma 8 e Postgres prontos em apps/backend (banco ${db}, porta ${port})` +
     (args.skipVerify ? ' (sem verificação: --skip-verify)' : ', servidor conectado; o banco continua rodando no Docker'),
 );
+if (!ciEdited) console.log('NOTE: o CI não foi alterado e não roda os testes com banco (npm run test:db -w apps/backend).');

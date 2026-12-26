@@ -58,7 +58,7 @@ npm run build
 ```
 
 ## Ao terminar
-Diga qual interface foi implementada, os arquivos criados e mudados, que erros cada caso gera e o resultado dos testes. Lembre que o CI não roda o `test:db`.
+Diga qual interface foi implementada, os arquivos criados e mudados, que erros cada caso gera e o resultado dos testes. Se o `ci.yml` não tiver o `test:db`, avise que o CI não roda esses testes.
 
 ## Nunca
 - Alterar algo em `modules/` ou `packages/shared`. Se a interface não servir, diga o que falta e pergunte.

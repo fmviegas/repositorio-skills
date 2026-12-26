@@ -41,7 +41,7 @@ node D:/Projetos/repositorio-skills/skills/config-prisma/scripts/add-prisma.mjs
 | `src/prisma/errors.ts` | `isUniqueViolation`, que reconhece um valor repetido |
 | `vitest.config.db.ts` e `test/database*.ts` | Testes com banco de verdade, os `*.db-spec.ts` |
 
-Arquivos existentes que mudam: `app.module.ts`, `main.ts`, `tsconfig.json`, `package.json`, `.env`, `.env.example` e `.gitattributes` do backend; `.prettierignore` e `package-lock.json` da raiz.
+Arquivos existentes que mudam: `app.module.ts`, `main.ts`, `tsconfig.json`, `package.json`, `.env`, `.env.example` e `.gitattributes` do backend; `.prettierignore`, `package-lock.json` e `.github/workflows/ci.yml` da raiz.
 
 ## No dia a dia
 
@@ -61,7 +61,8 @@ Quem clonar o projeto: copie o `.env.example` para `.env` e rode `db:start` e `d
 
 ## Decisões
 
-- **O servidor não sobe sem o banco**, e diz como ligá-lo. Já os testes rodam sem banco nem `.env`, então o CI não muda. A exceção é o `test:db`, que precisa do banco e por enquanto só roda na sua máquina.
+- **O servidor não sobe sem o banco**, e diz como ligá-lo. Já os testes rodam sem banco nem `.env`, e continuam assim no CI.
+- **O CI roda o `test:db` por último**, com o mesmo Postgres do `docker-compose.yml`. Se o `ci.yml` não for o gerado pela `config-project-fullstack`, a skill não mexe nele e avisa.
 - **Usuário e senha do Docker são simples** (o nome do projeto), porque a porta só atende nesta máquina. Em produção, use outro `DATABASE_URL`.
 - **Postgres 18 também em produção.** O contrato declara `+postgres18`. O Prisma 8 aceita do 15 em diante: para um servidor mais antigo, mude essa linha.
 - **Não usa o `prisma orm init`**, que substitui o `.env.example` e cria modelos de exemplo.
@@ -80,3 +81,4 @@ Quem clonar o projeto: copie o `.env.example` para `.env` e rode `db:start` e `d
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão: Prisma 8.0, Postgres 18, `PrismaService`, scripts `db:*` e `test:db`. Baseada na ideia da `config-prisma` do projeto de referência, reescrita para o Prisma 8, ESM e Windows |
+| 2026-12-26 | `(este commit)` | Os testes com banco entram no `ci.yml` do projeto |

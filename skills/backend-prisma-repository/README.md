@@ -37,3 +37,4 @@ A skill não altera o domínio, não cria tabelas e não cria endpoints.
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão, para o Prisma 8. Baseada na skill de mesmo nome do projeto de referência, com erros do domínio, a nossa paginação, tipos sem `any` e testes com banco real |
+| 2026-12-26 | `(este commit)` | O aviso sobre o CI só aparece se o `ci.yml` não rodar o `test:db` |

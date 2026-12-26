@@ -37,7 +37,7 @@ Use um timeout de uns 10 minutos: a primeira vez baixa a imagem do Postgres.
 2. Copia `assets/backend/` para `apps/backend/`: `docker-compose.yml`, `prisma.config.ts` e `src/prisma/` (`contract.prisma` sem modelos, `client.ts`, `prisma.service.ts`, `prisma.module.ts`, `errors.ts` com `isUniqueViolation`, e os testes); e, para os testes com banco, `vitest.config.db.ts` e `test/database*.ts`.
 3. Acrescenta o `PrismaModule` ao fim de `imports` no `app.module.ts`. No `main.ts`, antes do `app.listen`, acrescenta `app.enableShutdownHooks()` e `await app.get(PrismaService).connect()`. No `tsconfig.json`, exclui `migrations`.
 4. Acrescenta `DATABASE_URL` ao `.env` (criado a partir do `.env.example`, se faltar) e ao `.env.example`.
-5. Acrescenta os arquivos gerados ao `apps/backend/.gitattributes` e ao `.prettierignore` da raiz.
+5. Acrescenta os arquivos gerados ao `apps/backend/.gitattributes` e ao `.prettierignore` da raiz. No `ci.yml` (do projeto ou, se ele for uma subpasta, da raiz do repositório git), acrescenta os testes com banco depois do `test:e2e`: cria o `.env` a partir do `.env.example`, liga o Postgres do `docker-compose.yml` e roda `test:db`. Se não reconhecer o arquivo, não mexe nele.
 6. Acrescenta as dependências e os scripts `db:*` e `test:db` ao `package.json` do backend e roda `npm install`.
 7. Gera `contract.json` e `contract.d.ts`.
 8. Confere se os arquivos ficaram como planejado.
@@ -51,12 +51,13 @@ Código de saída `0` e a linha final `SUCCESS:` significam que o servidor subiu
 - **Aviso esperado:** até a primeira migração, o servidor mostra `CONTRACT.SIGNATURE_MISSING` ao subir. Não é erro. Depois disso, o mesmo aviso (ou o de contrato diferente) significa migração por aplicar.
 - **Falha na etapa 1:** nada foi criado. Repasse o motivo.
 - **Falha numa etapa posterior:** a última linha diz `FAILED at step N/9: <motivo>`. Repasse essa linha e não termine os passos à mão. Pergunte antes de desfazer.
+- **`NOTE:` sobre o CI no fim:** o `ci.yml` não existe ou tem outro formato, e os testes com banco não rodam nele. Diga isso e ofereça acrescentar as etapas.
 
 ## Próximos passos
 
 - **Tabelas:** skill `backend-prisma-tables`. Cada módulo tem o seu arquivo em `apps/backend/src/prisma/` (ex.: `auth.prisma`), e todos formam um contrato só.
 - **Repositórios:** skill `backend-prisma-repository`. O módulo que usa o banco importa o `PrismaModule`, que não é global, e injeta o `PrismaService` (`this.prisma.db.orm.public.<Modelo>`).
-- **Testes com banco:** arquivos `*.db-spec.ts`, com `npm run test:db -w apps/backend`. O banco `<projeto>_test` é apagado e recriado a cada execução, e só em `localhost`. O CI não roda esses testes.
+- **Testes com banco:** arquivos `*.db-spec.ts`, com `npm run test:db -w apps/backend`. O banco `<projeto>_test` é apagado e recriado a cada execução, e só em `localhost`. O CI também os roda, se o script reconheceu o `ci.yml`.
 
 ## Mudar os templates
 
