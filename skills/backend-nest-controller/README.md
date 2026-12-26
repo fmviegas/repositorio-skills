@@ -8,7 +8,7 @@ Skill que cria as **rotas HTTP** de um caso de uso no backend, protegidas por lo
 
 - O caso de uso, da [`module-use-case`](../module-use-case/README.md).
 - O repositório com o banco, da [`backend-prisma-repository`](../backend-prisma-repository/README.md).
-- Para rotas protegidas, um projeto com login (`@nestjs/authentication`). Sem ele as rotas ficam abertas, e a skill avisa.
+- Para rotas protegidas, o login da [`config-auth`](../config-auth/README.md). Sem ele as rotas ficam abertas, e a skill avisa.
 
 ## Como usar
 
@@ -39,3 +39,4 @@ cria as rotas de produto: qualquer um lista, só quem está logado cria e altera
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão. Baseada na skill de mesmo nome do curso, com login por cookie no lugar de JWT e testes automáticos além do arquivo `.http` |
+| 2026-12-26 | `(este commit)` | Num projeto sem login, oferece a `config-auth` |

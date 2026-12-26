@@ -13,7 +13,7 @@ description: Cria ou altera as rotas HTTP do backend NestJS que expõem os casos
 2. **As implementações das dependências dele também**, em `apps/backend/src/modules/<modulo>/`. Se faltar, pare e ofereça a `backend-prisma-repository` ou a `backend-nest-provider`. Não crie versões provisórias.
 3. **O projeto tem login?** Procure `AuthenticationModule` em `apps/backend/src`.
    - **Tem:** toda rota já exige login. Público é a exceção, com `@Public()`. Se o pedido não disser, deixe protegida e avise. Quem grava ou mostra dados de alguém nunca é público.
-   - **Não tem:** as rotas ficam abertas. Avise o usuário antes de expor uma que grava dados. Não invente um guard. Nos exemplos, tire `@Public()`, `@CurrentUser()` e o login dos testes.
+   - **Não tem:** as rotas ficam abertas. Avise o usuário antes de expor uma que grava dados e ofereça a `config-auth`. Não invente um guard. Nos exemplos, tire `@Public()`, `@CurrentUser()` e o login dos testes.
 4. O `DomainErrorFilter` tem de estar no `app.module.ts`. Se não, ofereça a `config-shared`.
 
 ## Passos
