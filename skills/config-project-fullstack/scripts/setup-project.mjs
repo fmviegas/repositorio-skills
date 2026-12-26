@@ -24,7 +24,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const IS_WIN = process.platform === 'win32';
 const FRONTEND_PORT = 3000;
 const BACKEND_PORT = 4000;
-const MIN_NODE_MAJOR = 20;
+/** Node versions every generated dependency accepts. The strictest is @nestjs/schematics (Nest CLI). */
+const NODE_RANGE = '^24.15.0 || >=26.0.0';
+const isNodeSupported = (version) => {
+  const [major, minor] = version.split('.').map(Number);
+  return (major === 24 && minor >= 15) || major >= 26;
+};
 
 // ---------------------------------------------------------------- templates
 // `x` = extension for relative imports: '' for a CommonJS Nest template, '.js' for the ESM
@@ -457,8 +462,7 @@ async function main() {
   const backendDir = path.join(appsDir, 'backend');
 
   step('Preflight checks');
-  const major = Number(process.versions.node.split('.')[0]);
-  if (major < MIN_NODE_MAJOR) fail(`Node ${process.versions.node} is too old; need >= ${MIN_NODE_MAJOR}.`);
+  if (!isNodeSupported(process.versions.node)) fail(`Node ${process.versions.node} is not supported; need ${NODE_RANGE}.`);
   info(`node ${process.versions.node}`);
   mustExist(README_TEMPLATE, 'the README template of this skill');
   mustExist(CI_TEMPLATE, 'the CI template of this skill');
@@ -556,6 +560,10 @@ async function main() {
     // The tests import the dist/ of the packages they depend on.
     turbo.tasks[task] ??= { dependsOn: ['^build'] };
   }
+  // create-turbo asks only for ">=24", which lets in versions the Nest CLI and Prisma refuse.
+  const generatedNode = rootPkg.engines?.node;
+  if (Number(/\d+/.exec(generatedNode ?? '')?.[0] ?? 0) <= 24) rootPkg.engines = { ...rootPkg.engines, node: NODE_RANGE };
+  info(`package.json engines.node: ${generatedNode ?? '(none)'} -> ${rootPkg.engines.node}`);
   writeJson(rootPkgPath, rootPkg);
   writeJson(turboPath, turbo);
   info(`package.json and turbo.json: ${TEST_TASKS.join(' and ')} for every workspace`);
@@ -618,6 +626,7 @@ async function main() {
     if (fs.readFileSync(path.join(backendDir, rel), 'utf8') !== backendFile(rel, ext)) fail(`apps/backend/${rel} content mismatch`);
   }
   if (fs.readFileSync(ciPath, 'utf8') !== CI_YML || /__\w+__/.test(CI_YML)) fail('.github/workflows/ci.yml content mismatch');
+  if (readJson(rootPkgPath).engines?.node !== rootPkg.engines.node) fail('root engines.node was changed by a later step');
   for (const task of TEST_TASKS) {
     if (!readJson(rootPkgPath).scripts?.[task] || !readJson(turboPath).tasks?.[task]) fail(`root "${task}" script or turbo task missing`);
   }

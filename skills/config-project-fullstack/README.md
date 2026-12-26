@@ -19,7 +19,7 @@ Todo o trabalho é feito por um único script determinístico (`scripts/setup-pr
 
 ## Pré-requisitos
 
-- **Node.js 20 ou superior** e **npm**. A skill foi testada com Node 26.12 e npm 11.20.
+- **Node.js 24.15 ou mais novo da linha 24, ou 26 em diante** (o 25 não serve), e **npm**. A skill foi testada com Node 26.12 e npm 11.20.
 - **Internet**: os geradores (`create-turbo`, `create-next-app`, `@nestjs/cli`) são baixados na hora.
 - **Portas 3000 e 4000 livres**, usadas na verificação final. Se outro projeto estiver rodando `npm run dev`, pare-o antes ou use `--skip-verify`.
 - A skill instala o **Nest CLI globalmente** (`npm i -g @nestjs/cli`), como no passo a passo original.
@@ -178,7 +178,7 @@ cria o módulo auth com o namespace @loja
 
 | # | Etapa |
 |---|---|
-| 1 | Verificação inicial: Node ≥ 20, npm, pasta de destino **não** existe, nome e namespace válidos, portas livres, skill `config-shared` ao lado desta |
+| 1 | Verificação inicial: Node `^24.15.0 \|\| >=26.0.0`, npm, pasta de destino **não** existe, nome e namespace válidos, portas livres, skill `config-shared` ao lado desta |
 | 2 | `npx create-turbo@latest <nome> -m npm` |
 | 3 | Apaga os apps de exemplo em `apps/` (só dentro de `apps/`) |
 | 4 | `npx create-next-app@latest frontend --yes --src-dir --use-npm` |
@@ -263,3 +263,4 @@ A skill mora no repositório `repositorio-skills`. O Claude Code só encontra sk
 | 2026-12-25 | `(este commit)` | Etapa 13 nova: o projeto passa a sair com o `packages/shared` e o `DomainErrorFilter`, pela skill `config-shared`. Opção `--skip-shared`. O README do projeto descreve o shared. A verificação final virou a etapa 14. |
 | 2026-12-25 | `(repositorio-skills)` | A skill sai de `novo-projeto/.agents/skills` e passa a morar em `repositorio-skills/skills`. O `SKILL.md` deixa de usar o caminho relativo `.agents/skills/...` e usa `<skill-dir>`, a pasta da própria skill. Os commits das linhas anteriores são do repositório `novo-projeto`. |
 | 2026-12-26 | `(este commit)` | CORS restrito a `CORS_ORIGINS`, tarefas `test` e `test:e2e` na raiz e CI do GitHub Actions. A verificação final testa todos os pacotes e confere que outra origem é recusada. |
+| 2026-12-26 | `(este commit)` | O projeto passa a exigir Node `^24.15.0 \|\| >=26.0.0`, o mínimo que o Nest CLI e o Prisma 8 aceitam, e a verificação inicial confere o mesmo. |
