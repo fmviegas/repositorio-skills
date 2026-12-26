@@ -46,12 +46,15 @@ import { ConfigModule } from '@nestjs/config';
 export class AppModule {}
 `;
 
-const mainTs = (x) => `import { NestFactory } from '@nestjs/core';
+const mainTs = (x) => `import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module${x}';
+import { parseCorsOrigins } from './common/cors-origins${x}';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
-    app.enableCors();
+    const config = app.get(ConfigService);
+    app.enableCors({ origin: parseCorsOrigins(config.get<string>('CORS_ORIGINS')) });
     await app.listen(process.env.PORT ?? ${BACKEND_PORT});
 }
 
@@ -59,10 +62,19 @@ void bootstrap();
 `;
 
 const FRONTEND_ENV = `NEXT_PUBLIC_API_URL=http://localhost:${BACKEND_PORT}\n`;
-const BACKEND_ENV = `PORT=${BACKEND_PORT}\n`;
+const FRONTEND_ORIGIN = `http://localhost:${FRONTEND_PORT}`;
+const BACKEND_ENV = `PORT=${BACKEND_PORT}\nCORS_ORIGINS=${FRONTEND_ORIGIN}\n`;
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const README_TEMPLATE = path.join(SKILL_DIR, 'assets', 'README.md');
+const CI_TEMPLATE = path.join(SKILL_DIR, 'assets', 'ci.yml');
+const BACKEND_ASSETS = path.join(SKILL_DIR, 'assets', 'backend');
+/** Copied to apps/backend. Written for ESM: the ".js" of the relative import is dropped for CommonJS. */
+const BACKEND_FILES = ['src/common/cors-origins.ts', 'src/common/cors-origins.spec.ts'];
+const backendFile = (rel, x) =>
+  fs.readFileSync(path.join(BACKEND_ASSETS, rel), 'utf8').replaceAll('\r\n', '\n').replaceAll("'./cors-origins.js'", `'./cors-origins${x}'`);
+/** Root scripts that run every workspace's tests, and the turbo tasks behind them. */
+const TEST_TASKS = ['test', 'test:e2e'];
 /** The config-shared skill lives next to this one (repositorio-skills/skills/config-shared). */
 const ADD_SHARED = path.resolve(SKILL_DIR, '..', 'config-shared', 'scripts', 'add-shared.mjs');
 /** Scope used when there is no --namespace: create-turbo's own packages are "@repo/*". */
@@ -78,6 +90,14 @@ const projectReadme = (name, namespace, withShared) => {
     ? text.replace(/^<!-- \/?shared -->\n/gm, '')
     : text.replace(/^<!-- shared -->\n[\s\S]*?^<!-- \/shared -->\n/gm, '');
   return sections.replaceAll('__PROJECT_NAME__', name).replaceAll('__NAMESPACE__', namespace ?? DEFAULT_SCOPE);
+};
+
+/** CI workflow with the lowest Node major the project accepts and the npm version it requires. */
+const ciWorkflow = (rootPkg, npmVersion) => {
+  const node = /\d+/.exec(rootPkg.engines?.node ?? '')?.[0] ?? process.versions.node.split('.')[0];
+  const pinned = rootPkg.devEngines?.packageManager?.version ?? rootPkg.packageManager?.replace(/^npm@/, '');
+  const npm = /^\d+\.\d+\.\d+/.exec(pinned ?? '')?.[0] ?? npmVersion;
+  return fs.readFileSync(CI_TEMPLATE, 'utf8').replaceAll('\r\n', '\n').replaceAll('__NODE_VERSION__', node).replaceAll('__NPM_VERSION__', npm);
 };
 
 // ---------------------------------------------------------------- helpers
@@ -326,6 +346,7 @@ const GIT_EXPECTATIONS = [
   ['apps/frontend/.env.example', false],
   ['apps/backend/.env.example', false],
   ['apps/backend/tsconfig.build.tsbuildinfo', true],
+  ['.github/workflows/ci.yml', false],
 ];
 
 /** If the project sits in a git work tree, assert what git ignores. Returns false when there is no repo. */
@@ -338,6 +359,12 @@ function verifyGitIgnores(projectDir) {
     if (ignored !== shouldIgnore) fail(`git would ${ignored ? 'IGNORE' : 'TRACK'} ${rel}; expected it to be ${shouldIgnore ? 'ignored' : 'tracked'}.`);
   }
   return true;
+}
+
+/** Top folder of the git repository that contains the project, or null. */
+function gitTopLevel(projectDir) {
+  const r = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: projectDir, encoding: 'utf8' });
+  return r.status === 0 ? fs.realpathSync.native(r.stdout.trim()) : null;
 }
 
 // ---------------------------------------------------------------- dev-server verification
@@ -375,7 +402,7 @@ async function verifyDevServers(projectDir) {
     let back, front;
     while (Date.now() < deadline) {
       if (child.exitCode !== null) fail(`"npm run dev" exited early with code ${child.exitCode}.\n--- last output ---\n${logs.slice(-4000)}`);
-      back = back?.ok ? back : await httpCheck(`http://localhost:${BACKEND_PORT}/`, { Origin: `http://localhost:${FRONTEND_PORT}` });
+      back = back?.ok ? back : await httpCheck(`http://localhost:${BACKEND_PORT}/`, { Origin: FRONTEND_ORIGIN });
       front = front?.ok ? front : await httpCheck(`http://localhost:${FRONTEND_PORT}/`);
       if (back.ok && front.ok) break;
       await sleep(2000);
@@ -384,8 +411,11 @@ async function verifyDevServers(projectDir) {
     if (!front?.ok) fail(`Frontend did not answer 200 on port ${FRONTEND_PORT} (${front?.status ?? front?.error}).\n--- last output ---\n${logs.slice(-4000)}`);
     info(`backend  http://localhost:${BACKEND_PORT}/ -> 200 "${back.body.slice(0, 40)}"`);
     const acao = back.headers.get('access-control-allow-origin');
-    if (!acao) fail('Backend response has no Access-Control-Allow-Origin header: CORS is not enabled.');
-    info(`backend  CORS Access-Control-Allow-Origin: ${acao}`);
+    if (acao !== FRONTEND_ORIGIN) fail(`Backend should allow the origin ${FRONTEND_ORIGIN}, but Access-Control-Allow-Origin is ${acao ?? 'missing'}.`);
+    const other = await httpCheck(`http://localhost:${BACKEND_PORT}/`, { Origin: 'https://other.example' });
+    const otherAcao = other.headers?.get('access-control-allow-origin');
+    if (!other.ok || otherAcao) fail(`Backend should not allow other origins, but answered ${other.status ?? other.error} with Access-Control-Allow-Origin ${otherAcao ?? 'missing'}.`);
+    info(`backend  CORS: allows ${acao} and no other origin`);
     info(`frontend http://localhost:${FRONTEND_PORT}/ -> 200 (${front.body.length} bytes of HTML)`);
   } finally {
     cleanup();
@@ -431,6 +461,8 @@ async function main() {
   if (major < MIN_NODE_MAJOR) fail(`Node ${process.versions.node} is too old; need >= ${MIN_NODE_MAJOR}.`);
   info(`node ${process.versions.node}`);
   mustExist(README_TEMPLATE, 'the README template of this skill');
+  mustExist(CI_TEMPLATE, 'the CI template of this skill');
+  for (const rel of BACKEND_FILES) mustExist(path.join(BACKEND_ASSETS, rel), 'a backend template of this skill');
   if (opts.shared) mustExist(ADD_SHARED, 'the config-shared skill next to this one (or pass --skip-shared)');
   const npmV = capture(['npm', '-v'], opts.dir);
   if (npmV.status !== 0) fail('npm is not available on PATH.');
@@ -481,7 +513,7 @@ async function main() {
   step('Install @nestjs/config in backend');
   run(['npm', 'install', '@nestjs/config'], backendDir);
 
-  step('Configure backend (app.module.ts, main.ts, dev script)');
+  step('Configure backend (app.module.ts, main.ts, CORS origins, dev script)');
   const bpkgPath = path.join(backendDir, 'package.json');
   const isEsm = readJson(bpkgPath).type === 'module';
   const ext = isEsm ? '.js' : '';
@@ -491,22 +523,47 @@ async function main() {
   fs.writeFileSync(path.join(backendDir, 'src', 'app.module.ts'), APP_MODULE_TS, 'utf8');
   info('wrote apps/backend/src/app.module.ts (ConfigModule.forRoot({ isGlobal: true }))');
   fs.writeFileSync(path.join(backendDir, 'src', 'main.ts'), MAIN_TS, 'utf8');
-  info(`wrote apps/backend/src/main.ts (enableCors, port ${BACKEND_PORT})`);
+  info(`wrote apps/backend/src/main.ts (CORS only for CORS_ORIGINS, port ${BACKEND_PORT})`);
+  for (const rel of BACKEND_FILES) {
+    fs.mkdirSync(path.dirname(path.join(backendDir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(backendDir, rel), backendFile(rel, ext), 'utf8');
+    info(`wrote apps/backend/${rel}`);
+  }
   const bpkg = readJson(bpkgPath);
   bpkg.scripts = { ...bpkg.scripts, dev: 'nest start --watch' };
   writeJson(bpkgPath, bpkg);
   info('added "dev": "nest start --watch" to apps/backend/package.json');
 
-  step('Create .env.example and .env files and the project README (+ .gitignore fixes)');
+  step('Create .env files, project README, test tasks and CI (+ .gitignore fixes)');
   for (const [dir, content, label] of [[frontendDir, FRONTEND_ENV, 'frontend'], [backendDir, BACKEND_ENV, 'backend']]) {
     fs.writeFileSync(path.join(dir, '.env.example'), content, 'utf8');
     fs.copyFileSync(path.join(dir, '.env.example'), path.join(dir, '.env'));
-    info(`apps/${label}/.env.example + .env -> ${content.trim()}`);
+    info(`apps/${label}/.env.example + .env -> ${content.trim().replaceAll('\n', ', ')}`);
   }
   // create-turbo's README describes the template apps (docs, web) removed in step 3.
   const README_MD = projectReadme(opts.name, opts.namespace, opts.shared);
   fs.writeFileSync(path.join(projectDir, 'README.md'), README_MD, 'utf8');
   info('README.md: replaced the Turborepo template with the project README');
+  // create-turbo has no test task: without one there is no way to run every workspace's tests.
+  const rootPkgPath = path.join(projectDir, 'package.json');
+  const turboPath = path.join(projectDir, 'turbo.json');
+  const rootPkg = readJson(rootPkgPath);
+  const turbo = readJson(turboPath);
+  rootPkg.scripts = { ...rootPkg.scripts };
+  turbo.tasks = { ...turbo.tasks };
+  for (const task of TEST_TASKS) {
+    rootPkg.scripts[task] ??= `turbo run ${task}`;
+    // The tests import the dist/ of the packages they depend on.
+    turbo.tasks[task] ??= { dependsOn: ['^build'] };
+  }
+  writeJson(rootPkgPath, rootPkg);
+  writeJson(turboPath, turbo);
+  info(`package.json and turbo.json: ${TEST_TASKS.join(' and ')} for every workspace`);
+  const CI_YML = ciWorkflow(rootPkg, npmV.stdout);
+  const ciPath = path.join(projectDir, '.github', 'workflows', 'ci.yml');
+  fs.mkdirSync(path.dirname(ciPath), { recursive: true });
+  fs.writeFileSync(ciPath, CI_YML, 'utf8');
+  info('.github/workflows/ci.yml: build, lint, types and tests on GitHub Actions');
   // create-next-app's .gitignore has ".env*", which also hides .env.example: re-include it.
   if (ensureGitignoreLine(path.join(frontendDir, '.gitignore'), '!.env.example', /^\.env\*?$/)) {
     info('apps/frontend/.gitignore: added "!.env.example" (".env*" was hiding the example file)');
@@ -531,8 +588,6 @@ async function main() {
   // loads the root TypeScript 7, whose JS API breaks it: "Cannot read properties of undefined
   // (reading 'Intrinsic')" on `eslint`. Aligning the ROOT typescript with the frontend fixes it;
   // packages that pin their own version (packages/ui: 7.x, backend: 6.x) keep theirs, nested.
-  const rootPkgPath = path.join(projectDir, 'package.json');
-  const rootPkg = readJson(rootPkgPath);
   const frontendTs = readJson(path.join(frontendDir, 'package.json')).devDependencies?.typescript;
   if (frontendTs && rootPkg.devDependencies?.typescript && rootPkg.devDependencies.typescript !== frontendTs) {
     info(`root devDependencies.typescript: ${rootPkg.devDependencies.typescript} -> ${frontendTs} (same as apps/frontend, keeps typescript-eslint working)`);
@@ -559,6 +614,13 @@ async function main() {
   step('Verify files');
   if (fs.readFileSync(path.join(backendDir, 'src', 'app.module.ts'), 'utf8') !== APP_MODULE_TS) fail('app.module.ts content mismatch');
   if (fs.readFileSync(path.join(backendDir, 'src', 'main.ts'), 'utf8') !== MAIN_TS) fail('main.ts content mismatch');
+  for (const rel of BACKEND_FILES) {
+    if (fs.readFileSync(path.join(backendDir, rel), 'utf8') !== backendFile(rel, ext)) fail(`apps/backend/${rel} content mismatch`);
+  }
+  if (fs.readFileSync(ciPath, 'utf8') !== CI_YML || /__\w+__/.test(CI_YML)) fail('.github/workflows/ci.yml content mismatch');
+  for (const task of TEST_TASKS) {
+    if (!readJson(rootPkgPath).scripts?.[task] || !readJson(turboPath).tasks?.[task]) fail(`root "${task}" script or turbo task missing`);
+  }
   if (readJson(bpkgPath).scripts?.dev !== 'nest start --watch') fail('backend "dev" script missing');
   if (!readJson(path.join(frontendDir, 'package.json')).scripts?.dev) fail('frontend "dev" script missing');
   for (const [dir, content] of [[frontendDir, FRONTEND_ENV], [backendDir, BACKEND_ENV]]) {
@@ -596,9 +658,9 @@ async function main() {
   if (opts.verify) {
     run(['npm', 'run', 'lint'], projectDir);
     run(['npm', 'run', 'check-types'], projectDir);
-    run(['npm', 'test'], backendDir);
-    run(['npm', 'run', 'test:e2e'], backendDir);
-    info('lint, check-types and backend unit + e2e tests passed');
+    run(['npm', 'test'], projectDir);
+    run(['npm', 'run', 'test:e2e'], projectDir);
+    info('lint, check-types, unit tests of every workspace and backend e2e tests passed');
     verifyBackendEnv(backendDir);
     await verifyDevServers(projectDir);
   } else info('skipped');
@@ -607,6 +669,10 @@ async function main() {
   console.log(`  frontend: http://localhost:${FRONTEND_PORT}  (apps/frontend, ${names.find((n) => n.endsWith('frontend'))})`);
   console.log(`  backend : http://localhost:${BACKEND_PORT}  (apps/backend,  ${names.find((n) => n.endsWith('backend'))})`);
   console.log(`  start both: cd ${path.relative(process.cwd(), projectDir) || '.'} && npm run dev`);
+  const gitTop = gitTopLevel(projectDir);
+  if (gitTop && gitTop !== fs.realpathSync.native(projectDir)) {
+    console.log(`  NOTE: the project is inside the git repository ${gitTop}. GitHub only reads .github/workflows at the repository root, so this CI will not run from ${ciPath}.`);
+  }
 }
 
 main().catch((err) => {

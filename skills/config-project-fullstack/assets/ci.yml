@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: __NODE_VERSION__
+      # A versão do npm exigida no package.json. Fora da pasta do projeto,
+      # porque lá o npm pode recusar rodar com outra versão.
+      - run: npm install -g npm@__NPM_VERSION__
+        working-directory: ${{ runner.temp }}
+      - run: npm ci
+      # O build vem primeiro: lint, tipos e testes usam o dist/ dos pacotes.
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run check-types
+      - run: npm test
+      - run: npm run test:e2e
