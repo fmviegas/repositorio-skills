@@ -6,10 +6,12 @@
  *   apps/frontend  -> Next.js (create-next-app --yes --src-dir), port 3000
  *   apps/backend   -> NestJS (+ @nestjs/config, CORS, PORT from .env), port 4000
  * then (optionally) renames every workspace package to the given npm scope,
- * and finally verifies the result by actually running both apps.
+ * adds packages/shared and the backend's DomainErrorFilter with the sibling
+ * config-shared skill (unless --skip-shared), and finally verifies the result
+ * by actually running both apps.
  *
  * Usage:
- *   node setup-project.mjs [--name meu-projeto] [--namespace @acme] [--dir <parent>] [--skip-verify]
+ *   node setup-project.mjs [--name meu-projeto] [--namespace @acme] [--dir <parent>] [--skip-shared] [--skip-verify]
  *
  * Exit code 0 = project created AND verified. Anything else = failure (message says which step).
  */
@@ -59,13 +61,24 @@ void bootstrap();
 const FRONTEND_ENV = `NEXT_PUBLIC_API_URL=http://localhost:${BACKEND_PORT}\n`;
 const BACKEND_ENV = `PORT=${BACKEND_PORT}\n`;
 
-const README_TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'README.md');
-/** Project README. Without --namespace the shared packages keep create-turbo's "@repo" scope, so the README uses it too. */
-const projectReadme = (name, namespace) =>
-  fs.readFileSync(README_TEMPLATE, 'utf8')
-    .replaceAll('\r\n', '\n')
-    .replaceAll('__PROJECT_NAME__', name)
-    .replaceAll('__NAMESPACE__', namespace ?? '@repo');
+const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const README_TEMPLATE = path.join(SKILL_DIR, 'assets', 'README.md');
+/** The config-shared skill lives next to this one (repositorio-skills/skills/config-shared). */
+const ADD_SHARED = path.resolve(SKILL_DIR, '..', 'config-shared', 'scripts', 'add-shared.mjs');
+/** Scope used when there is no --namespace: create-turbo's own packages are "@repo/*". */
+const DEFAULT_SCOPE = '@repo';
+/**
+ * Project README. Without --namespace the shared packages keep create-turbo's "@repo" scope, so the
+ * README uses it too. Lines between "<!-- shared -->" and "<!-- /shared -->" describe packages/shared:
+ * kept (without the markers) when the shared is added, removed with --skip-shared.
+ */
+const projectReadme = (name, namespace, withShared) => {
+  const text = fs.readFileSync(README_TEMPLATE, 'utf8').replaceAll('\r\n', '\n');
+  const sections = withShared
+    ? text.replace(/^<!-- \/?shared -->\n/gm, '')
+    : text.replace(/^<!-- shared -->\n[\s\S]*?^<!-- \/shared -->\n/gm, '');
+  return sections.replaceAll('__PROJECT_NAME__', name).replaceAll('__NAMESPACE__', namespace ?? DEFAULT_SCOPE);
+};
 
 // ---------------------------------------------------------------- helpers
 class StepError extends Error {}
@@ -74,7 +87,7 @@ function fail(msg) {
   throw new StepError(msg);
 }
 
-const TOTAL_STEPS = 13;
+const TOTAL_STEPS = 14;
 let stepNo = 0;
 function step(title) {
   stepNo += 1;
@@ -161,7 +174,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- args
 function parseArgs(argv) {
-  const opts = { name: 'meu-projeto', namespace: null, dir: process.cwd(), verify: true };
+  const opts = { name: 'meu-projeto', namespace: null, dir: process.cwd(), verify: true, shared: true };
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i];
     let val;
@@ -172,8 +185,9 @@ function parseArgs(argv) {
       case '--namespace': case '--scope': opts.namespace = next(); break;
       case '--dir': opts.dir = path.resolve(next()); break;
       case '--skip-verify': opts.verify = false; break;
+      case '--skip-shared': opts.shared = false; break;
       case '-h': case '--help':
-        console.log('Usage: node setup-project.mjs [--name meu-projeto] [--namespace @acme] [--dir <parent>] [--skip-verify]');
+        console.log('Usage: node setup-project.mjs [--name meu-projeto] [--namespace @acme] [--dir <parent>] [--skip-shared] [--skip-verify]');
         process.exit(0);
       default: fail(`Unknown argument: ${argv[i]}`);
     }
@@ -417,6 +431,7 @@ async function main() {
   if (major < MIN_NODE_MAJOR) fail(`Node ${process.versions.node} is too old; need >= ${MIN_NODE_MAJOR}.`);
   info(`node ${process.versions.node}`);
   mustExist(README_TEMPLATE, 'the README template of this skill');
+  if (opts.shared) mustExist(ADD_SHARED, 'the config-shared skill next to this one (or pass --skip-shared)');
   const npmV = capture(['npm', '-v'], opts.dir);
   if (npmV.status !== 0) fail('npm is not available on PATH.');
   info(`npm ${npmV.stdout}`);
@@ -430,6 +445,7 @@ async function main() {
   }
   info(`project: ${projectDir}`);
   info(`namespace: ${opts.namespace ?? '(none — keep default names)'}`);
+  info(`shared: ${opts.shared ? `${opts.namespace ?? DEFAULT_SCOPE}/shared via ${ADD_SHARED}` : '(skipped: --skip-shared)'}`);
 
   step('Create Turborepo (create-turbo, npm)');
   run(['npx', '--yes', 'create-turbo@latest', opts.name, '-m', 'npm'], opts.dir);
@@ -488,7 +504,7 @@ async function main() {
     info(`apps/${label}/.env.example + .env -> ${content.trim()}`);
   }
   // create-turbo's README describes the template apps (docs, web) removed in step 3.
-  const README_MD = projectReadme(opts.name, opts.namespace);
+  const README_MD = projectReadme(opts.name, opts.namespace, opts.shared);
   fs.writeFileSync(path.join(projectDir, 'README.md'), README_MD, 'utf8');
   info('README.md: replaced the Turborepo template with the project README');
   // create-next-app's .gitignore has ".env*", which also hides .env.example: re-include it.
@@ -568,6 +584,13 @@ async function main() {
   const names = workspacePackageJsons(projectDir).map((pj) => readJson(pj).name);
   info(`workspace packages: ${names.join(', ')}`);
   info('all files match the expected configuration');
+
+  // After "Verify files": config-shared edits app.module.ts, which step 12 compares with the template.
+  step(opts.shared ? 'Add packages/shared and the DomainErrorFilter (config-shared skill)' : 'Shared package (skipped: --skip-shared)');
+  if (opts.shared) {
+    const sharedArgs = ['--namespace', opts.namespace ?? DEFAULT_SCOPE, '--project', projectDir];
+    run(['node', ADD_SHARED, ...sharedArgs, ...(opts.verify ? [] : ['--skip-verify'])], projectDir);
+  } else info('skipped');
 
   step(opts.verify ? 'Verify runtime (lint, types, tests, backend reads .env, servers on 3000/4000)' : 'Runtime verification (skipped: --skip-verify)');
   if (opts.verify) {

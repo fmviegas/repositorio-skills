@@ -35,6 +35,9 @@ apps/
 └── backend/             NestJS (configuração pelo .env, CORS ligado)
 modules/                 módulos de negócio, um pacote por pasta (criada com o primeiro módulo)
 packages/
+<!-- shared -->
+├── shared/              entidade base, caso de uso, erros e validação (__NAMESPACE__/shared)
+<!-- /shared -->
 ├── ui/                  componentes React compartilhados
 ├── eslint-config/       configuração de ESLint compartilhada
 └── typescript-config/   tsconfig compartilhado
@@ -62,7 +65,23 @@ Todos rodam na raiz do projeto.
 | `npm run format` | Formata o código com o Prettier |
 | `npm test -w apps/backend` | Testes unitários do backend |
 | `npm run test:e2e -w apps/backend` | Testes de ponta a ponta do backend |
+<!-- shared -->
+| `npm test -w __NAMESPACE__/shared` | Testes do pacote shared |
+<!-- /shared -->
 
+<!-- shared -->
+## Shared
+
+O pacote `__NAMESPACE__/shared`, em `packages/shared`, tem o que todo módulo usa:
+
+- **Entidade base `Entity`:** id UUID gerado automaticamente, `validate()` e `equals()`.
+- **Caso de uso `UseCase<I, O>`:** a interface de toda operação da aplicação, com um único método, `execute(input): Promise<output>`.
+- **Erros:** `ValidationError`, `NotFoundError`, `UnauthorizedError`... O backend transforma cada um na resposta HTTP certa (422, 404, 401), pelo `DomainErrorFilter` em `apps/backend/src/common`.
+- **Validação:** o `Validator` e regras prontas, como e-mail, senha forte, CPF, CNPJ, CEP, telefone e datas.
+
+O [README do shared](packages/shared/README.md) explica tudo com exemplos. Depois de alterar o código dele, rode `npm run build` para os apps e os módulos enxergarem a mudança.
+
+<!-- /shared -->
 ## Módulos
 
 Cada módulo de negócio tem duas partes:
