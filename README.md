@@ -6,7 +6,7 @@ Skills do Claude Code criadas por nós. Cada skill fica numa pasta própria dent
 |---|---|
 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | Cria do zero um monorepo Turborepo com Next.js (porta 3000) e NestJS (porta 4000), já com o `packages/shared` |
 | [`config-new-module`](skills/config-new-module/README.md) | Cria um módulo de negócio num monorepo existente e o módulo NestJS correspondente |
-| [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, erros e regras de validação) e o filtro de erros do backend. A `config-project-fullstack` já usa esta skill |
+| [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend. A `config-project-fullstack` já usa esta skill |
 
 ## Usar uma skill num projeto
 

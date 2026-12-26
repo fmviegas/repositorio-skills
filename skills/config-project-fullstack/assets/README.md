@@ -36,7 +36,7 @@ apps/
 modules/                 módulos de negócio, um pacote por pasta (criada com o primeiro módulo)
 packages/
 <!-- shared -->
-├── shared/              entidade base, caso de uso, erros e validação (__NAMESPACE__/shared)
+├── shared/              entidade, caso de uso, repositórios, erros e validação (__NAMESPACE__/shared)
 <!-- /shared -->
 ├── ui/                  componentes React compartilhados
 ├── eslint-config/       configuração de ESLint compartilhada
@@ -75,6 +75,7 @@ Todos rodam na raiz do projeto.
 O pacote `__NAMESPACE__/shared`, em `packages/shared`, tem o que todo módulo usa:
 
 - **Entidade base `Entity`:** id UUID gerado automaticamente, `validate()` e `equals()`.
+- **Repositórios:** interfaces genéricas (`CreateRepository`, `UpdateRepository`, `DeleteRepository`, `FindByIdRepository`, `FindPageRepository` e `CrudRepository`), sem depender do tipo de armazenamento.
 - **Caso de uso `UseCase<I, O>`:** a interface de toda operação da aplicação, com um único método, `execute(input): Promise<output>`.
 - **Erros:** `ValidationError`, `NotFoundError`, `UnauthorizedError`... O backend transforma cada um na resposta HTTP certa (422, 404, 401), pelo `DomainErrorFilter` em `apps/backend/src/common`.
 - **Validação:** o `Validator` e regras prontas, como e-mail, senha forte, CPF, CNPJ, CEP, telefone e datas.

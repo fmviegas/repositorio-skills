@@ -9,7 +9,7 @@ Skill que cria **do zero** um monorepo fullstack com:
 
 O monorepo usa **Turborepo** com **npm workspaces**. O backend lê a porta do `.env`. Se você informar um namespace (ex.: `@empresa`), todos os pacotes passam a usá-lo.
 
-O projeto também já sai com o pacote **`packages/shared`** (entidade base, erros e regras de validação) e o filtro de erros no backend. Quem adiciona os dois é a skill [`config-shared`](../config-shared/README.md), que este script chama na etapa 13.
+O projeto também já sai com o pacote **`packages/shared`** (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros no backend. Quem adiciona os dois é a skill [`config-shared`](../config-shared/README.md), que este script chama na etapa 13.
 
 Todo o trabalho é feito por um único script determinístico (`scripts/setup-project.mjs`), que executa sempre os mesmos passos, na mesma ordem. No final, ele **verifica de verdade** se o projeto funciona.
 
@@ -246,5 +246,6 @@ A skill mora no repositório `repositorio-skills`. O Claude Code só encontra sk
 | 2026-12-19 | `cacadd5` | Mais segurança: pede outro nome se a pasta já existe (nunca oferece apagar), pergunta antes de parar processos nas portas 3000/4000 e avisa quando a verificação foi pulada. |
 | 2026-12-19 | `81197fd` | Criação deste README. O `SKILL.md` passa a exigir que toda mudança na skill atualize este arquivo. |
 | 2026-12-20 | `(este commit)` | Cada projeto passa a ter um README próprio (`assets/README.md`), no lugar do modelo do Turborepo. Este arquivo indica a skill `config-new-module` para criar módulos. |
+| 2026-12-25 | `(este commit)` | O README do projeto gerado cita o caso de uso e as interfaces de repositório do shared. |
 | 2026-12-25 | `(este commit)` | Etapa 13 nova: o projeto passa a sair com o `packages/shared` e o `DomainErrorFilter`, pela skill `config-shared`. Opção `--skip-shared`. O README do projeto descreve o shared. A verificação final virou a etapa 14. |
 | 2026-12-25 | `(repositorio-skills)` | A skill sai de `novo-projeto/.agents/skills` e passa a morar em `repositorio-skills/skills`. O `SKILL.md` deixa de usar o caminho relativo `.agents/skills/...` e usa `<skill-dir>`, a pasta da própria skill. Os commits das linhas anteriores são do repositório `novo-projeto`. |

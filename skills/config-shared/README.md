@@ -4,7 +4,7 @@ Skill que adiciona o **pacote de infraestrutura** `packages/shared` (`@namespace
 
 | Parte | Pasta | O que é |
 |---|---|---|
-| Shared | `packages/shared` | Entidade base `Entity`, a interface `UseCase` dos casos de uso, classes de erro, o `Validator` e 32 regras de validação, com testes |
+| Shared | `packages/shared` | Entidade base `Entity`, a interface `UseCase` dos casos de uso, as interfaces de repositório, classes de erro, o `Validator` e 32 regras de validação, com testes |
 | Filtro | `apps/backend/src/common` | O `DomainErrorFilter`, registrado no `AppModule`, que transforma os erros do shared em respostas HTTP |
 
 O trabalho é feito por um script determinístico. No final, ele **verifica de verdade**: faz o build e roda os testes do shared e do backend.
@@ -76,6 +76,7 @@ node D:/Projetos/repositorio-skills/skills/config-shared/scripts/add-shared.mjs 
 
 - **`model/`:** a entidade base `Entity`, com id UUID v4 (biblioteca `uuid` 11), `validate()` abstrato e `equals()` pelo id.
 - **`usecase/`:** a interface `UseCase<I, O>`, com um único método, `execute(input: I): Promise<O>`, e um exemplo completo de caso de uso (`RegisterUser`) no teste.
+- **`data/`:** as interfaces genéricas de repositório, sem nada de SQL: `CreateRepository`, `UpdateRepository`, `DeleteRepository`, `FindByIdRepository`, `FindPageRepository` (com `PageRequest`, `Sort` e a resposta paginada `Page`) e `CrudRepository`, que herda de todas. O teste traz um repositório em memória de exemplo.
 - **`error/`:** `DomainError`, `ValidationError`, `ValidationException`, `NotFoundError` e `UnauthorizedError`.
 - **`validation/`:** o `Validator`, que valida vários campos de uma vez, e 32 regras: obrigatório, e-mail, tamanho, números, UUID, URL, senha forte, CPF, CNPJ (inclusive o alfanumérico), CEP, telefone, datas, combinadores (`WhenRule`, `AnyOfRule`, `EachRule`...) e regras entre campos (`EqualsRule`, `MinDateRule`...).
 
@@ -113,7 +114,7 @@ O script para no primeiro erro, com `FAILED at step N/9: <motivo>`. Se o erro fo
 
 | Para mudar | Edite |
 |---|---|
-| O shared (entidade, caso de uso, erros, regras, testes, README) | `assets/shared/` |
+| O shared (entidade, caso de uso, repositórios, erros, regras, testes, README) | `assets/shared/` |
 | O filtro e o teste dele | `assets/backend/src/common/` |
 
 Nos templates, `__NAMESPACE__` é trocado pelo escopo do projeto. Tudo o que estiver nessas pastas é copiado.
@@ -146,3 +147,4 @@ A skill mora no repositório `repositorio-skills`. Cada projeto que a usa tem um
 |---|---|---|
 | 2026-12-25 | `(este commit)` | Criação da skill. Os templates são o shared e o filtro do meu-projeto no commit `46133d7`. A `config-project-fullstack` passa a rodá-la na etapa 13. |
 | 2026-12-25 | `(este commit)` | Interface `UseCase<I, O>` em `src/usecase`, com o exemplo `RegisterUser` no teste e uma seção no README do shared. |
+| 2026-12-25 | `(este commit)` | Interfaces de repositório em `src/data` (`*.repository.ts`): create, update, delete, findById, findPage com `Page`, e `CrudRepository`. Exemplo em memória no teste. |
