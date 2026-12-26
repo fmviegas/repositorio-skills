@@ -30,6 +30,23 @@ Na raiz de `apps/backend/src/modules/<modulo>/`, com a classe `Prisma<NomeDaInte
 
 - **Implemente só os métodos da interface.** O exemplo tem mais do que a maioria precisa.
 - **`toRow` e `toEntity`** convertem entre a entidade e a linha. O tipo de `toEntity` sai de `toRow`, sem `any` nem `as`: assim um campo obrigatório esquecido não compila. `toEntity` chama o construtor da entidade.
+- **Campo opcional:** `?? null` em `toRow` e `?? undefined` em `toEntity`. Com `undefined`, o Prisma ignora o campo, e o `update` deixa o valor antigo no banco.
+- **`Decimal`:** o Prisma lê e grava `BigNumber`, e a entidade costuma usar `number`. Converta nas duas funções:
+
+  ```ts
+  import { BigNumber } from '@prisma/orm-postgres/runtime';
+
+  // toRow
+  description: product.description ?? null,
+  price: new BigNumber(product.price),
+
+  // toEntity
+  return new Product({
+    ...row,
+    description: row.description ?? undefined,
+    price: row.price.toNumber(),
+  });
+  ```
 - **`create`:** cada campo `@unique` vira um `ConflictError`, com `isUniqueViolation(error, '<tabela>_<coluna>_key')`. Use **a mesma mensagem** que o caso de uso já lança. O nome da restrição está no SQL da migração. Outros erros seguem como vieram.
 - **`update` e `delete`:** `updateAndCount` / `deleteAndCount`; se o resultado for `0`, `NotFoundError('<entidade>.not.found')`. O `update` não muda `id` nem `createdAt`, e também trata campos únicos.
 - **Buscas:** devolvem `null` quando não encontram.
@@ -42,8 +59,11 @@ Em `<modulo>.module.ts`: `imports: [PrismaModule]` e a classe em `providers`. O 
 ### 4. Testar com o banco de verdade
 Crie `prisma-<nome>.repository.db-spec.ts`, ao lado. Um teste com banco falso não prova nada aqui. Cubra o que a interface tiver:
 - gravar e ler de volta com `toEqual`, **com todos os campos preenchidos, inclusive os opcionais** (um opcional esquecido compila);
+- cada campo opcional: gravar sem ele, e apagá-lo com o `update`;
+- cada `Decimal`: valores com centavos (ex.: `0.29`, `1005.55`) voltam iguais;
 - `null` quando não encontra;
 - valor repetido em **dois `create` ao mesmo tempo**: um passa, o outro é `ConflictError`;
+- **cada** campo único, no `create` e no `update`: a mensagem é a do campo que se repetiu;
 - id repetido **não** vira o erro do campo único;
 - atualizar e apagar um id inexistente: `NotFoundError`;
 - páginas com total certo, sem repetir nem pular, com `createdAt` iguais;
