@@ -47,6 +47,8 @@ Um arquivo por módulo; não mexa no dos outros. Exemplo completo: [`exemplo-aut
 
 **Relações.** Só crie `@relation` se o domínio guardar o id da outra entidade **do mesmo módulo**. Entre módulos, guarde só o `Uuid`. Nunca invente uma relação.
 
+**Índices (`@@index`).** Crie só para uma busca, filtro ou ordenação que já exista nas interfaces de repositório, e para o id de uma entidade de outro módulo quando houver busca por ele. Ex.: `findByCustomer(customerId)`, do mais novo para o mais antigo → `@@index([customerId, createdAt])`, com o campo do filtro primeiro. Não repita os que já existem: `@id`, `@unique` e `@relation` criam o seu. Índice sem uso deixa a gravação mais lenta; na dúvida, não crie e diga por quê.
+
 ### 3. Gerar a migração
 ```bash
 npm run db:plan -w apps/backend -- --name <modulo>-<o-que-mudou>
@@ -54,7 +56,7 @@ npm run db:plan -w apps/backend -- --name <modulo>-<o-que-mudou>
 Nome em kebab-case e específico: `auth-create-users`, nunca `update`. Se nada mudou, diga que o módulo já está em dia e pare.
 
 ### 4. Mostrar o SQL e conferir
-Mostre ao usuário o *DDL preview* e confira nele: cada campo da entidade tem coluna; `NOT NULL` só no que é obrigatório; cada campo único tem `UNIQUE`; nenhuma tabela de outro módulo mudou.
+Mostre ao usuário o *DDL preview* e confira nele: cada campo da entidade tem coluna; `NOT NULL` só no que é obrigatório; cada campo único tem `UNIQUE`; cada `@@index` tem um `CREATE INDEX`; nenhuma tabela de outro módulo mudou.
 
 **`CLI.CONSENT_REQUIRED` significa perda de dados.** Pare e pergunte, explicando as opções que o Prisma listou:
 - `--rename Model.antigo:Model.novo` mantém os dados;
@@ -71,7 +73,7 @@ npm run build -w apps/backend
 Se a migração só cria tabelas ou colunas opcionais, aplique direto depois de mostrar o SQL. Nos outros casos, espere o usuário confirmar.
 
 ## Ao terminar
-Diga quais tabelas e campos foram criados ou mudaram, o que ficou único e **o que você supôs**. Vão para o git: o `.prisma`, `contract.json`, `contract.d.ts` e a pasta `migrations/` (com `refs/db.json`). Se faltar o repositório, ofereça a `backend-prisma-repository`.
+Diga quais tabelas e campos foram criados ou mudaram, o que ficou único, os índices criados e **o que você supôs**. Vão para o git: o `.prisma`, `contract.json`, `contract.d.ts` e a pasta `migrations/` (com `refs/db.json`). Se faltar o repositório, ofereça a `backend-prisma-repository`.
 
 ## Nunca
 - Editar uma migração já aplicada, ou `contract.json` e `contract.d.ts` à mão.
