@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 
 const TOTAL = 5;
 const TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets-nest', 'controller.ts');
@@ -64,6 +65,37 @@ function freePort() {
   });
 }
 
+/** Alguém atende nesse endereço? Só abre a conexão, sem falar com o banco. */
+function canConnect(host, port) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host, port, timeout: 5000 });
+    const done = (ok) => {
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.on('connect', () => done(true));
+    socket.on('timeout', () => done(false));
+    socket.on('error', () => done(false));
+  });
+}
+
+/** Num projeto com a config-prisma, o servidor não sobe sem o banco, e a etapa 5 sobe o servidor. */
+async function requireDatabase(backend) {
+  if (!fs.existsSync(path.join(backend, 'src', 'prisma', 'prisma.service.ts'))) return;
+  const envFile = path.join(backend, '.env');
+  const env = fs.existsSync(envFile) ? parseEnv(fs.readFileSync(envFile, 'utf8')) : {};
+  const value = process.env.DATABASE_URL ?? env.DATABASE_URL;
+  if (!value) fail('falta a DATABASE_URL em apps/backend/.env. Copie-a do .env.example. Nada foi criado.');
+  if (!URL.canParse(value)) fail('a DATABASE_URL do backend não é um endereço válido. Nada foi criado.');
+  const url = new URL(value);
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  const port = Number(url.port || 5432);
+  if (!(await canConnect(host, port))) {
+    fail(`o banco não responde em ${host}:${port}, e o servidor não sobe sem ele. Ligue-o com "npm run db:start -w apps/backend" e rode de novo. Nada foi criado.`);
+  }
+  console.log(`banco:   responde em ${host}:${port}`);
+}
+
 // ---------------------------------------------------------------------------
 const args = parseArgs(process.argv.slice(2));
 
@@ -97,6 +129,7 @@ if (!cliDir) fail(`Nest CLI (@nestjs/cli) não está instalado. Rode "npm instal
 const { bin } = JSON.parse(fs.readFileSync(path.join(cliDir, 'package.json'), 'utf8'));
 const nestBin = path.join(cliDir, typeof bin === 'string' ? bin : bin.nest);
 console.log(`projeto: ${root}\nmódulo:  ${className}Module -> ${relDir}`);
+if (!args.skipVerify) await requireDatabase(backend);
 if (args.check) {
   console.log('\nCHECK OK: nada foi criado (--check)');
   process.exit(0);
