@@ -40,7 +40,7 @@ node <skill-dir>/scripts/add-auth.mjs [--project <raiz-do-monorepo>]
 
 ## Depois de rodar
 
-- **Sucesso:** mostre as três telas, as quatro rotas e a regra nova: rota sem `@Public()` exige login. Repasse as linhas `NOTE:`. Se listarem rotas que passaram a exigir login, **pergunte quais devem ser públicas**; não decida sozinho. Ofereça pôr um link para `/login` na página inicial. Lembre do que falta para produção: HTTPS, mesmo domínio para o site e a API, `CORS_ORIGINS` e `NODE_ENV=production` (está no README do projeto).
+- **Sucesso:** mostre as três telas, as quatro rotas e a regra nova: rota sem `@Public()` exige login. Repasse as linhas `NOTE:`. Se listarem rotas que passaram a exigir login, **pergunte quais devem ser públicas**; não decida sozinho. Ofereça pôr um link para `/login` na página inicial. Se o frontend tiver a base da `config-frontend` (`src/components/app-shell.tsx`), rode essa skill de novo para as telas pedirem login; se não tiver, ofereça-a. Lembre do que falta para produção: HTTPS, mesmo domínio para o site e a API, `CORS_ORIGINS` e `NODE_ENV=production` (está no README do projeto).
 - **Falha nas etapas 1 ou 2:** nada foi criado. Repasse o motivo. Se já existir um login, **nunca ofereça apagar**.
 - **Falha depois:** repasse a linha `FAILED at step N/10`. Não termine os passos à mão. Pergunte antes de desfazer: com o git limpo no início, `git status` mostra tudo que mudou. O git não mostra `modules/auth/dist`, que ele ignora: se sobrar, apague a pasta `modules/auth`, senão a skill diz que o módulo já existe. Se as tabelas já tiverem sido criadas (etapa 10), elas continuam no banco: avise.
 

@@ -1,0 +1,47 @@
+/*
+ * As cores dos componentes. O claro e o escuro seguem o sistema da pessoa.
+ * Para usar a cor da marca, mude --primary e --primary-foreground (o texto sobre ela) nos dois.
+ */
+:root {
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --surface: #ffffff;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --border: #e4e4e7;
+  --input: #8a8a94;
+  --danger: #b91c1c;
+  --danger-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #a16207;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #ededed;
+    --primary-foreground: #171717;
+    --surface: #141416;
+    --muted: #232326;
+    --muted-foreground: #a1a1aa;
+    --border: #2e2e33;
+    --input: #71717a;
+    --danger: #f87171;
+    --danger-foreground: #171717;
+    --success: #4ade80;
+    --warning: #facc15;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}

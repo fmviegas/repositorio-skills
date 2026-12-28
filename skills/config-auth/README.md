@@ -76,3 +76,4 @@ Recuperação de senha, confirmação de e-mail, login com Google, perfis de ace
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão, com o login do `meu-projeto`. Faz o papel da `spec-backend-auth-basic` do curso, com sessão em cookie no lugar de JWT, scrypt no lugar de bcrypt e as telas |
+| 2026-12-28 | `(este commit)` | O `SKILL.md` indica a [`config-frontend`](../config-frontend/README.md) no fim, para as telas com menu pedirem login |

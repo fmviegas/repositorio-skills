@@ -15,24 +15,25 @@ Basta pedir ao Claude com as suas palavras. Para escolher a skill você mesmo, d
 | 1 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | "cria o projeto loja com o namespace @loja" |
 | 2 | [`config-prisma`](skills/config-prisma/README.md) | "prepara o banco do projeto" |
 | 3 | [`config-auth`](skills/config-auth/README.md) (se o projeto tiver login) | "adiciona o login neste projeto" |
+| 4 | [`config-frontend`](skills/config-frontend/README.md) | "adiciona o menu e os componentes no frontend" |
 
 ### 2. Uma vez por módulo
 
 | Ordem | Skill | Exemplo de pedido |
 |---|---|---|
-| 4 | [`config-new-module`](skills/config-new-module/README.md) | "cria o módulo catalog" |
+| 5 | [`config-new-module`](skills/config-new-module/README.md) | "cria o módulo catalog" |
 
 ### 3. Para cada funcionalidade
 
 | Ordem | Skill | Exemplo de pedido |
 |---|---|---|
-| 5 | [`module-entity`](skills/module-entity/README.md) | "cria a entidade Product no catalog, com código único, nome e preço" |
-| 6 | [`module-use-case`](skills/module-use-case/README.md) | "cria o caso de uso para cadastrar produto; o código não pode repetir" |
-| 7 | [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | "cria a tabela do Product" |
-| 8 | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | "implementa o ProductRepository com o Prisma" |
-| 9 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | "cria as rotas de produto; só quem está logado cadastra" |
+| 6 | [`module-entity`](skills/module-entity/README.md) | "cria a entidade Product no catalog, com código único, nome e preço" |
+| 7 | [`module-use-case`](skills/module-use-case/README.md) | "cria o caso de uso para cadastrar produto; o código não pode repetir" |
+| 8 | [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | "cria a tabela do Product" |
+| 9 | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | "implementa o ProductRepository com o Prisma" |
+| 10 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | "cria as rotas de produto; só quem está logado cadastra" |
 
-Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, por exemplo, costuma pedir só o 6, o 8 e o 9. Um campo novo pede o 5, o 7 e o 8.
+Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, por exemplo, costuma pedir só o 7, o 9 e o 10. Um campo novo pede o 6, o 8 e o 9.
 
 ### Só quando precisar
 
@@ -40,7 +41,7 @@ Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, p
 |---|---|---|
 | [`config-shared`](skills/config-shared/README.md) | Projeto antigo, sem `packages/shared`. A `config-project-fullstack` já faz isso nos novos | "adiciona o shared neste projeto" |
 | [`shared-validation-rule`](skills/shared-validation-rule/README.md) | Nenhuma regra pronta serve, e a nova vale para vários módulos | "cria uma regra que recusa itens repetidos" |
-| [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Um caso de uso depende de um serviço externo. Entre os passos 8 e 9 | "implementa o AddressLookup com o ViaCEP" |
+| [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Um caso de uso depende de um serviço externo. Entre os passos 9 e 10 | "implementa o AddressLookup com o ViaCEP" |
 
 Sem a `config-auth`, as rotas do backend ficam abertas para qualquer um. O login pode entrar depois, mas é mais simples antes de criar rotas: a partir dele, todas exigem login, a não ser que tenham `@Public()`.
 
@@ -52,6 +53,7 @@ Sem a `config-auth`, as rotas do backend ficam abertas para qualquer um. O login
 | [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend |
 | [`config-prisma`](skills/config-prisma/README.md) | Prepara o banco do backend: Prisma 8, Postgres no Docker, conexão no NestJS e scripts `db:*` |
 | [`config-auth`](skills/config-auth/README.md) | Adiciona cadastro e login: telas, rotas, tabelas, sessão em cookie e login obrigatório nas rotas do backend |
+| [`config-frontend`](skills/config-frontend/README.md) | Adiciona a base visual do frontend: menu lateral, painel, cores e componentes, ligada ao login se houver |
 | [`config-new-module`](skills/config-new-module/README.md) | Cria um módulo de negócio num monorepo existente e o módulo NestJS correspondente |
 | [`module-entity`](skills/module-entity/README.md) | Cria uma entidade de domínio, com validação e testes |
 | [`module-use-case`](skills/module-use-case/README.md) | Cria um caso de uso e a interface do repositório, com testes sem banco |
