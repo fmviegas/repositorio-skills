@@ -1,0 +1,74 @@
+# NNN-cadastro-{{entidade}}
+
+<!--
+Modelo de cadastro completo. Apague este comentário e troque tudo que está entre {{ }}:
+  {{Entidade}}  o nome no código, em inglês: Product
+  {{entidade}}  o mesmo em kebab-case: product
+  {{rota}}      o endereço, no plural: products
+  {{modulo}}    o módulo: catalog
+  {{menu}}      o texto no menu: Produtos
+Apague também as tarefas que não se aplicam. Regras: spec/shared/como-escrever.md
+-->
+
+**Situação:** aguardando aprovação
+
+## Objetivo
+
+Cadastrar, listar, alterar e remover {{menu}}, para {{quem usa}}.
+
+## Campos
+
+| Campo | Tipo | Obrigatório | Limites | Observação |
+|---|---|---|---|---|
+| `name` | texto | sim | 2 a 120 letras | |
+
+- **Não pode repetir:** {{campos, ou "nada"}}.
+
+## Decisões
+
+- **Quem pode:** ver, {{quem}}; cadastrar, alterar e remover, {{quem}}.
+- **Remover:** {{apaga de vez, ou só desativa e continua no histórico}}.
+- **Lista:** colunas {{colunas}}; ordem {{ordem}}; busca por {{campos, ou "sem busca"}}.
+
+## Fora desta spec
+
+- {{o que não será feito agora}}
+
+## Tarefas
+
+Execução: `spec/shared/como-executar.md`.
+
+### Preparo
+
+- [ ] Conferir se o banco, o login (se alguém precisar entrar) e o menu já estão no projeto, pela tabela de `spec/memory/contexto-tecnico.md`. Se faltar algum, parar e avisar.
+- [ ] Criar o módulo `{{modulo}}`, se não existir, com a skill `config-new-module`.
+
+### Negócio
+
+- [ ] Criar a entidade `{{Entidade}}` com a skill `module-entity`: cada limite da tabela de campos tem teste.
+- [ ] Criar os casos de uso de cadastrar, alterar, remover, buscar um e listar com a skill `module-use-case`, com a interface do repositório: cada erro tem teste.
+
+### Backend
+
+- [ ] Criar a tabela com a skill `backend-prisma-tables` e aplicar a migração.
+- [ ] Implementar o repositório com a skill `backend-prisma-repository`: os testes passam com o banco de verdade.
+- [ ] Criar as rotas em `/{{rota}}` com a skill `backend-nest-controller`: há teste para o sucesso e para cada erro, e quem não pode é recusado.
+
+### Frontend
+
+- [ ] Criar as chamadas à API de {{menu}}, com `credentials: "include"` se houver login, e os textos de cada código de erro.
+- [ ] Criar a lista em `src/app/(app)/{{rota}}/page.tsx` com `PageHeader`, `Table`, `Pagination` e `EmptyState`: mostra quando está carregando, vazia ou com erro.
+- [ ] Criar o formulário, o mesmo para cadastrar e alterar, com os campos de `components/ui/field.tsx`: o erro da API aparece no campo certo, e o que foi digitado não se perde.
+- [ ] Remover pela lista com o `ConfirmDialog`: a lista se atualiza, e a falha aparece na janela.
+- [ ] Acrescentar "{{menu}}" em `src/lib/navigation.ts`.
+
+### Conferência
+
+- [ ] Na raiz, rodar `npm run build`, `npm run lint`, `npm run check-types`, `npm test` e `npm run test:e2e`; e `npm run test:db -w apps/backend`.
+- [ ] Com o projeto rodando, cadastrar, alterar e remover pelo navegador, tentar um cadastro inválido e olhar as telas na largura de um celular. Sem navegador disponível, deixar desmarcada e pedir à pessoa que confira.
+
+## Resultado esperado
+
+- {{Quem usa}} cadastra, encontra, altera e remove {{menu}} pelo menu.
+- Dados inválidos ou repetidos são recusados, com uma mensagem no campo.
+- Quem não tem permissão não consegue, nem chamando a API direto.

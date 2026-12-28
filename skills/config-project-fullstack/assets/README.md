@@ -87,6 +87,15 @@ O pacote `__NAMESPACE__/shared`, em `packages/shared`, tem o que todo módulo us
 O [README do shared](packages/shared/README.md) explica tudo com exemplos. Depois de alterar o código dele, rode `npm run build` para os apps e os módulos enxergarem a mudança.
 
 <!-- /shared -->
+## Specs
+
+As funcionalidades são descritas em [`spec/`](spec/README.md) antes de serem construídas. No Claude Code, peça:
+
+```
+cria a spec do cadastro de produtos
+executa a spec 001
+```
+
 ## Módulos
 
 Cada módulo de negócio tem duas partes:

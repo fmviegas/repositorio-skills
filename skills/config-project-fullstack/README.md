@@ -11,6 +11,8 @@ O monorepo usa **Turborepo** com **npm workspaces**. O backend lê do `.env` a p
 
 O projeto também já sai com o pacote **`packages/shared`** (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros no backend. Quem adiciona os dois é a skill [`config-shared`](../config-shared/README.md), que este script chama na etapa 13.
 
+E já sai com a pasta **`spec/`**, para descrever e aprovar cada funcionalidade antes de construir. Quem a cria é a skill [`config-specs`](../config-specs/README.md), na etapa 14.
+
 Todo o trabalho é feito por um único script determinístico (`scripts/setup-project.mjs`), que executa sempre os mesmos passos, na mesma ordem. No final, ele **verifica de verdade** se o projeto funciona.
 
 > Este arquivo é a documentação para pessoas. As instruções para o agente (Claude) ficam no [`SKILL.md`](SKILL.md). Sempre que a skill mudar, os dois são atualizados juntos. Veja o [Histórico de mudanças](#histórico-de-mudanças).
@@ -42,7 +44,7 @@ Ou chame a skill pelo nome:
 /config-project-fullstack loja-online com namespace @loja
 ```
 
-O Claude roda o script, acompanha as 14 etapas e mostra o resultado. Antes de rodar, ele confere se a pasta já existe e se as portas estão livres. Se encontrar um problema, ele pergunta o que fazer: nunca apaga uma pasta existente nem encerra um processo seu sem pedir.
+O Claude roda o script, acompanha as 15 etapas e mostra o resultado. Antes de rodar, ele confere se a pasta já existe e se as portas estão livres. Se encontrar um problema, ele pergunta o que fazer: nunca apaga uma pasta existente nem encerra um processo seu sem pedir.
 
 ### 2. Rodando o script direto no terminal
 
@@ -102,6 +104,8 @@ A criação leva **alguns minutos**: ela instala as dependências pela internet 
 │   ├── ui/                componentes React compartilhados
 │   ├── eslint-config/     config de ESLint compartilhada
 │   └── typescript-config/ tsconfig compartilhado
+├── spec/                  contexto do produto, regras e modelos das specs
+├── CLAUDE.md              indica as specs ao Claude
 ├── README.md              como rodar, estrutura, comandos e módulos
 ├── package.json           scripts do turbo: dev, build, lint, check-types, test, test:e2e
 └── turbo.json
@@ -174,11 +178,11 @@ cria o módulo auth com o namespace @loja
 
 ---
 
-## As 14 etapas do script
+## As 15 etapas do script
 
 | # | Etapa |
 |---|---|
-| 1 | Verificação inicial: Node `^24.15.0 \|\| >=26.0.0`, npm, pasta de destino **não** existe, nome e namespace válidos, portas livres, skill `config-shared` ao lado desta |
+| 1 | Verificação inicial: Node `^24.15.0 \|\| >=26.0.0`, npm, pasta de destino **não** existe, nome e namespace válidos, portas livres, skills `config-shared` e `config-specs` ao lado desta |
 | 2 | `npx create-turbo@latest <nome> -m npm` |
 | 3 | Apaga os apps de exemplo em `apps/` (só dentro de `apps/`) |
 | 4 | `npx create-next-app@latest frontend --yes --src-dir --use-npm` |
@@ -191,11 +195,12 @@ cria o módulo auth com o namespace @loja
 | 11 | Troca o namespace de todos os pacotes (só se `--namespace` for informado) |
 | 12 | Confere o conteúdo de todos os arquivos e, se houver git, o que é ignorado |
 | 13 | Adiciona o `packages/shared` e o `DomainErrorFilter` com a skill `config-shared` (só sem `--skip-shared`). O namespace do shared é o do projeto, ou `@repo` sem `--namespace` |
-| 14 | Verificação final: lint, check-types, testes de todos os pacotes, leitura do `.env`, servidores respondendo em 3000 e 4000, com CORS liberado para o frontend e recusado para outra origem |
+| 14 | Cria a pasta `spec/` e o `CLAUDE.md` com a skill `config-specs` |
+| 15 | Verificação final: lint, check-types, testes de todos os pacotes, leitura do `.env`, servidores respondendo em 3000 e 4000, com CORS liberado para o frontend e recusado para outra origem |
 
 O resultado é uma de duas mensagens:
 - `SUCCESS: <pasta>`: o projeto foi criado **e** verificado.
-- `FAILED at step N/14: <motivo>`: algo falhou. Veja a próxima seção.
+- `FAILED at step N/15: <motivo>`: algo falhou. Veja a próxima seção.
 
 ---
 
@@ -206,7 +211,7 @@ O resultado é uma de duas mensagens:
 | `Target already exists` | A pasta já existe. Nada foi criado nem alterado. | Use outro `--name`. |
 | `Port 3000 is already in use` | Outro processo (provavelmente um `npm run dev`) está usando a porta. | Pare esse processo ou use `--skip-verify`. |
 | `Invalid --name` / `Invalid --namespace` | O nome tem maiúsculas, espaços ou caracteres inválidos. | Ex.: `--name loja-online`, `--namespace @loja`. |
-| `FAILED at step N/14` (N > 1) | Uma etapa falhou no meio. A pasta fica criada pela metade, para você investigar. | Leia o motivo, apague **só essa pasta recém-criada** e rode de novo. O script nunca sobrescreve. |
+| `FAILED at step N/15` (N > 1) | Uma etapa falhou no meio. A pasta fica criada pela metade, para você investigar. | Leia o motivo, apague **só essa pasta recém-criada** e rode de novo. O script nunca sobrescreve. |
 
 ---
 
@@ -226,7 +231,7 @@ As versões atuais dos geradores trouxeram problemas que o passo a passo origina
 | Qualquer site pode chamar a API pelo navegador | `enableCors()` sem opções aceita todas as origens | Só aceita as origens de `CORS_ORIGINS` |
 | O frontend sobe na porta errada | O `next dev` usa a variável `PORT` se ela existir no terminal | O script remove `PORT` do ambiente dos processos que inicia |
 
-> Os geradores usam `@latest`. O **processo** é sempre o mesmo, mas cada projeto novo recebe as versões mais recentes do Next, do Nest e do Turbo. Se uma versão futura quebrar algo, a verificação final (etapa 14) falha e mostra o erro, em vez de entregar um projeto quebrado.
+> Os geradores usam `@latest`. O **processo** é sempre o mesmo, mas cada projeto novo recebe as versões mais recentes do Next, do Nest e do Turbo. Se uma versão futura quebrar algo, a verificação final (etapa 15) falha e mostra o erro, em vez de entregar um projeto quebrado.
 
 ---
 
@@ -264,3 +269,4 @@ A skill mora no repositório `repositorio-skills`. O Claude Code só encontra sk
 | 2026-12-25 | `(repositorio-skills)` | A skill sai de `novo-projeto/.agents/skills` e passa a morar em `repositorio-skills/skills`. O `SKILL.md` deixa de usar o caminho relativo `.agents/skills/...` e usa `<skill-dir>`, a pasta da própria skill. Os commits das linhas anteriores são do repositório `novo-projeto`. |
 | 2026-12-26 | `(este commit)` | CORS restrito a `CORS_ORIGINS`, tarefas `test` e `test:e2e` na raiz e CI do GitHub Actions. A verificação final testa todos os pacotes e confere que outra origem é recusada. |
 | 2026-12-26 | `(este commit)` | O projeto passa a exigir Node `^24.15.0 \|\| >=26.0.0`, o mínimo que o Nest CLI e o Prisma 8 aceitam, e a verificação inicial confere o mesmo. |
+| 2026-12-28 | `(este commit)` | Etapa 14 nova: o projeto passa a sair com a pasta `spec/` e o `CLAUDE.md`, pela skill `config-specs`. A verificação final virou a etapa 15. |

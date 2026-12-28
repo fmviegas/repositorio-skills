@@ -35,10 +35,13 @@ Basta pedir ao Claude com as suas palavras. Para escolher a skill você mesmo, d
 
 Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, por exemplo, costuma pedir só o 7, o 9 e o 10. Um campo novo pede o 6, o 8 e o 9.
 
+Para uma funcionalidade inteira, prefira começar por uma spec: "cria a spec do cadastro de produtos". Ela junta os passos acima na ordem, espera você aprovar e anota o andamento.
+
 ### Só quando precisar
 
 | Skill | Quando | Exemplo de pedido |
 |---|---|---|
+| [`config-specs`](skills/config-specs/README.md) | Projeto antigo, ou de outra stack, sem a pasta `spec/`. A `config-project-fullstack` já faz isso nos novos | "adiciona as specs neste projeto" |
 | [`config-shared`](skills/config-shared/README.md) | Projeto antigo, sem `packages/shared`. A `config-project-fullstack` já faz isso nos novos | "adiciona o shared neste projeto" |
 | [`shared-validation-rule`](skills/shared-validation-rule/README.md) | Nenhuma regra pronta serve, e a nova vale para vários módulos | "cria uma regra que recusa itens repetidos" |
 | [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Um caso de uso depende de um serviço externo. Entre os passos 9 e 10 | "implementa o AddressLookup com o ViaCEP" |
@@ -49,7 +52,8 @@ Sem a `config-auth`, as rotas do backend ficam abertas para qualquer um. O login
 
 | Skill | O que faz |
 |---|---|
-| [`config-project-fullstack`](skills/config-project-fullstack/README.md) | Cria do zero um monorepo Turborepo com Next.js (porta 3000) e NestJS (porta 4000), já com o `packages/shared` |
+| [`config-project-fullstack`](skills/config-project-fullstack/README.md) | Cria do zero um monorepo Turborepo com Next.js (porta 3000) e NestJS (porta 4000), já com o `packages/shared` e a pasta `spec/` |
+| [`config-specs`](skills/config-specs/README.md) | Prepara um projeto, de qualquer stack, para descrever e aprovar cada funcionalidade antes de construir |
 | [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend |
 | [`config-prisma`](skills/config-prisma/README.md) | Prepara o banco do backend: Prisma 8, Postgres no Docker, conexão no NestJS e scripts `db:*` |
 | [`config-auth`](skills/config-auth/README.md) | Adiciona cadastro e login: telas, rotas, tabelas, sessão em cookie e login obrigatório nas rotas do backend |

@@ -7,7 +7,8 @@
  *   apps/backend   -> NestJS (+ @nestjs/config, CORS, PORT from .env), port 4000
  * then (optionally) renames every workspace package to the given npm scope,
  * adds packages/shared and the backend's DomainErrorFilter with the sibling
- * config-shared skill (unless --skip-shared), and finally verifies the result
+ * config-shared skill (unless --skip-shared), adds spec/ with the sibling config-specs
+ * skill, and finally verifies the result
  * by actually running both apps.
  *
  * Usage:
@@ -82,6 +83,8 @@ const backendFile = (rel, x) =>
 const TEST_TASKS = ['test', 'test:e2e'];
 /** The config-shared skill lives next to this one (repositorio-skills/skills/config-shared). */
 const ADD_SHARED = path.resolve(SKILL_DIR, '..', 'config-shared', 'scripts', 'add-shared.mjs');
+/** The config-specs skill also lives next to this one. */
+const ADD_SPECS = path.resolve(SKILL_DIR, '..', 'config-specs', 'scripts', 'add-specs.mjs');
 /** Scope used when there is no --namespace: create-turbo's own packages are "@repo/*". */
 const DEFAULT_SCOPE = '@repo';
 /**
@@ -112,7 +115,7 @@ function fail(msg) {
   throw new StepError(msg);
 }
 
-const TOTAL_STEPS = 14;
+const TOTAL_STEPS = 15;
 let stepNo = 0;
 function step(title) {
   stepNo += 1;
@@ -468,6 +471,7 @@ async function main() {
   mustExist(CI_TEMPLATE, 'the CI template of this skill');
   for (const rel of BACKEND_FILES) mustExist(path.join(BACKEND_ASSETS, rel), 'a backend template of this skill');
   if (opts.shared) mustExist(ADD_SHARED, 'the config-shared skill next to this one (or pass --skip-shared)');
+  mustExist(ADD_SPECS, 'the config-specs skill next to this one');
   const npmV = capture(['npm', '-v'], opts.dir);
   if (npmV.status !== 0) fail('npm is not available on PATH.');
   info(`npm ${npmV.stdout}`);
@@ -662,6 +666,10 @@ async function main() {
     const sharedArgs = ['--namespace', opts.namespace ?? DEFAULT_SCOPE, '--project', projectDir];
     run(['node', ADD_SHARED, ...sharedArgs, ...(opts.verify ? [] : ['--skip-verify'])], projectDir);
   } else info('skipped');
+
+  // After the shared: the namespace written in spec/ comes from it.
+  step('Add spec/ and CLAUDE.md (config-specs skill)');
+  run(['node', ADD_SPECS, '--project', projectDir], projectDir);
 
   step(opts.verify ? 'Verify runtime (lint, types, tests, backend reads .env, servers on 3000/4000)' : 'Runtime verification (skipped: --skip-verify)');
   if (opts.verify) {
