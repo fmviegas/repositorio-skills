@@ -1,14 +1,14 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-interface FieldProps {
+export interface FieldProps {
   label: string;
   /** Ajuda abaixo do campo. Some enquanto houver um erro. */
   hint?: string;
   error?: string;
 }
 
-const CONTROL =
+export const CONTROL =
   "w-full rounded-md border border-input bg-surface px-3 py-2 disabled:opacity-60 aria-invalid:border-danger";
 
 export function TextField({
@@ -89,7 +89,11 @@ export function SelectField({
   );
 }
 
-function useField({ hint, error }: Omit<FieldProps, "label">, id?: string) {
+/** Os ids e avisos que ligam o campo ao texto dele. Para criar outros campos, com `Field`. */
+export function useField(
+  { hint, error }: Omit<FieldProps, "label">,
+  id?: string,
+) {
   const generated = useId();
   const fieldId = id ?? generated;
   return {
@@ -99,7 +103,7 @@ function useField({ hint, error }: Omit<FieldProps, "label">, id?: string) {
   };
 }
 
-function Field({
+export function Field({
   label,
   hint,
   error,

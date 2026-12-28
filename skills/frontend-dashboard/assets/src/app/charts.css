@@ -1,0 +1,37 @@
+/*
+ * As cores dos gráficos, no claro e no escuro. Foram conferidas para quem não distingue cores, nesta
+ * ordem: use sempre a partir da primeira. Ao trocar uma delas, confira o conjunto de novo.
+ */
+:root {
+  /* Categorias sem ordem entre si: situação, tipo, região. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  /* Partes com ordem, da menor para a maior: faixa de preço, idade, etapa. */
+  --chart-step-1: #84b9f3;
+  --chart-step-2: #519ced;
+  --chart-step-3: #257de0;
+  --chart-step-4: #1b64be;
+  --chart-step-5: #0e3d7e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #e24d8b;
+    --chart-step-1: #1757ac;
+    --chart-step-2: #257de0;
+    --chart-step-3: #519ced;
+    --chart-step-4: #84b9f3;
+    --chart-step-5: #b6d5f8;
+  }
+}
+
+@theme inline {
+  --color-chart-1: var(--chart-1);
+}

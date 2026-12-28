@@ -4,7 +4,7 @@
 |---|---|
 | `app/(app)` | As telas de dentro, com menu lateral. O `(app)` não entra no endereço: `app/(app)/painel` abre em `/painel` |
 | `lib/navigation.ts` | Os itens do menu |
-| `components/ui` | Botão, campos de formulário, tabela, páginas, janela de confirmação, cartão, aviso e outros |
+| `components/ui` | Botão, campos de formulário, escolha com busca, tabela, páginas, janela de confirmação, cartão, aviso e outros |
 | `app/theme.css` | As cores, no claro e no escuro |
 
 Para criar uma tela, crie `app/(app)/<nome>/page.tsx` e acrescente o item em `lib/navigation.ts`. Uma tela fora de `(app)` não tem o menu. A página inicial (`/`) é `app/page.tsx`.

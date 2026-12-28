@@ -27,7 +27,9 @@ Execução: `spec/shared/como-executar.md`.
 ### Conferência
 
 - [ ] Rodar o build, o lint e todos os testes do projeto.
+- [ ] Atualizar `spec/sistema/{{assunto}}.md` com o que foi construído.
 
 ## Resultado esperado
 
 - O que a pessoa consegue fazer no fim, um item por linha.
+- Quando {{acontece algo errado ou uma regra se aplica}}, então {{o que a pessoa vê e o que fica gravado}}.

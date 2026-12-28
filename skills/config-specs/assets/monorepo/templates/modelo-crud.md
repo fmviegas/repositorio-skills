@@ -68,9 +68,11 @@ Com a skill `frontend-crud`, em `src/app/(app)/{{endereço em português}}`:
 
 - [ ] Na raiz, rodar `npm run build`, `npm run lint`, `npm run check-types`, `npm test` e `npm run test:e2e`; e `npm run test:db -w apps/backend`.
 - [ ] Com o projeto rodando, cadastrar, alterar e remover pelo navegador, tentar um cadastro inválido e olhar as telas na largura de um celular. Sem navegador disponível, deixar desmarcada e pedir à pessoa que confira.
+- [ ] Atualizar `spec/sistema/{{menu, em minúsculas e sem acento}}.md` com quem pode, os limites e as regras que foram construídos.
 
 ## Resultado esperado
 
 - {{Quem usa}} cadastra, encontra, altera e remove {{menu}} pelo menu.
-- Dados inválidos ou repetidos são recusados, com uma mensagem no campo.
-- Quem não tem permissão não consegue, nem chamando a API direto.
+- Quando um campo está vazio ou fora dos limites, então a tela avisa no campo, o que foi digitado continua lá e nada é gravado.
+- Quando {{campo que não pode repetir}} já existe, então a tela avisa no campo e nada é gravado.
+- Quando quem não tem permissão tenta, mesmo chamando a API direto, então o sistema recusa.

@@ -46,8 +46,9 @@ As outras servem aos dois, e o login reconhece sozinho qual o projeto usa. Escol
 | 10 | [`backend-sql-repository`](skills/backend-sql-repository/README.md) | "implementa o ProductRepository" |
 | 11 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | "cria as rotas de produto; só quem está logado cadastra" |
 | 12 | [`frontend-crud`](skills/frontend-crud/README.md) | "cria as telas de produtos, com busca por nome" |
+| 13 | [`frontend-dashboard`](skills/frontend-dashboard/README.md) | "cria o painel com os produtos por mês e os mais caros" |
 
-Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, por exemplo, costuma pedir só o 8, o 10 e o 11. Um campo novo pede o 7, o 9, o 10 e o 12.
+Numa entidade que já existe, comece pelo passo que muda. Um caso de uso novo, por exemplo, costuma pedir só o 8, o 10 e o 11. Um campo novo pede o 7, o 9, o 10 e o 12. O 13 é só para quando você quiser um painel.
 
 Para uma funcionalidade inteira, prefira começar por uma spec: "cria a spec do cadastro de produtos". Ela junta os passos acima na ordem, espera você aprovar e anota o andamento.
 
@@ -85,6 +86,7 @@ Sem a `config-auth`, as rotas do backend ficam abertas para qualquer um. O login
 | [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Implementa a ligação com um serviço externo, com testes sem internet |
 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | Cria as rotas HTTP de um caso de uso, com testes |
 | [`frontend-crud`](skills/frontend-crud/README.md) | Cria as telas de um cadastro: lista, formulário e exclusão, ligadas à API |
+| [`frontend-dashboard`](skills/frontend-dashboard/README.md) | Cria um painel com números e gráficos, com as contas feitas pelo banco |
 
 ## Usar uma skill num projeto
 

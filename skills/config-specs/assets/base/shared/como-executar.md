@@ -1,6 +1,6 @@
 # Como executar uma spec
 
-1. **Só comece com a spec aprovada** pela pessoa. Leia a spec inteira e a pasta `spec/memory/`, e mude a "Situação" para "em andamento".
+1. **Só comece com a spec aprovada** pela pessoa. Leia a spec inteira, a pasta `spec/memory/` e o arquivo do assunto em `spec/sistema/`, se houver, e mude a "Situação" para "em andamento".
 2. **Ao retomar**, comece pela primeira tarefa desmarcada. Confira no código se as marcadas estão mesmo prontas.
 3. **Siga a ordem.** Se a tarefa indicar uma skill, use-a. Se a skill não cobrir tudo, complete e anote o que fez por fora.
 4. **Marque uma tarefa assim que terminar**, e não todas no fim, com a evidência logo abaixo.
@@ -22,7 +22,8 @@ Diga o que foi feito, **como foi conferido** e o que saiu diferente do plano. Us
 
 ## Ao terminar
 
-1. Confira cada item de "Resultado esperado" e mude a "Situação" para "concluída".
+1. Confira cada item de "Resultado esperado". Cada "Quando X, então Y" precisa de um teste ou de uma conferência na tela. Mude a "Situação" para "concluída".
 2. Leve para `spec/memory/` o que passou a valer para o projeto inteiro.
-3. Mova a pasta para `spec/changes/archive/`, sem mudar o número. Só faça isso com todas as tarefas marcadas, ou se a pessoa aceitar o que ficou de fora.
-4. Commit, só se a pessoa pedir.
+3. Atualize em `spec/sistema/` o arquivo do assunto, ou crie-o como em `spec/sistema/README.md`: corrija o que mudou e apague o que não vale mais. Escreva o que foi construído, e não o que estava planejado. Se a mudança não altera nenhuma regra, diga isso na spec.
+4. Mova a pasta para `spec/changes/archive/`, sem mudar o número. Só faça isso com todas as tarefas marcadas, ou se a pessoa aceitar o que ficou de fora.
+5. Commit, só se a pessoa pedir.

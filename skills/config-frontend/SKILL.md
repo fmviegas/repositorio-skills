@@ -1,6 +1,6 @@
 ---
 name: config-frontend
-description: Adiciona a base visual ao frontend Next.js de um monorepo Turborepo/npm, de forma determinística a partir de templates - menu lateral que vira gaveta no celular, barra do topo, tela /painel, cores claras e escuras em theme.css e componentes prontos em src/components/ui (botão, campos de formulário, tabela, paginação, diálogo, confirmação, cartão, aviso, estado vazio), avisos rápidos (toasts), página inicial e o que as telas de cadastro usam para falar com a API. Se o projeto tiver o login da config-auth, as telas de dentro passam a pedir login e mostram a conta e o botão Sair. Use sempre que o usuário pedir para criar ou configurar o layout, o menu, a barra lateral, o painel, o tema, o design system ou os componentes do frontend num projeto que ainda não tem, ou para ligar esse layout ao login. Não cria as telas de cada funcionalidade (use frontend-crud).
+description: Adiciona a base visual ao frontend Next.js de um monorepo Turborepo/npm, de forma determinística a partir de templates - menu lateral que vira gaveta no celular, barra do topo, tela /painel, cores claras e escuras em theme.css e componentes prontos em src/components/ui (botão, campos de formulário, escolha com busca, tabela, paginação, diálogo, confirmação, cartão, aviso, estado vazio), avisos rápidos (toasts), página inicial e o que as telas de cadastro usam para falar com a API. Se o projeto tiver o login da config-auth, as telas de dentro passam a pedir login e mostram a conta e o botão Sair. Use sempre que o usuário pedir para criar ou configurar o layout, o menu, a barra lateral, o painel, o tema, o design system ou os componentes do frontend num projeto que ainda não tem, ou para ligar esse layout ao login. Não cria as telas de cada funcionalidade (use frontend-crud) nem gráficos (use frontend-dashboard).
 ---
 
 # config-frontend
@@ -40,11 +40,12 @@ node <skill-dir>/scripts/add-frontend.mjs [--project <raiz-do-monorepo>]
 
 ## Ao criar telas depois
 
-Para um cadastro (lista, formulário, exclusão), use a `frontend-crud`. Em qualquer tela:
+Para um cadastro (lista, formulário, exclusão), use a `frontend-crud`; para números e gráficos no `/painel`, a `frontend-dashboard`. Em qualquer tela:
 
 - Crie `src/app/(app)/<nome>/page.tsx`, comece com `PageHeader` e acrescente o item em `navigation.ts`.
 - Use os componentes de `src/components/ui` antes de criar outros, e as cores do tema (`bg-surface`, `text-muted-foreground`, `text-danger`), não cores fixas.
 - `Pagination` recebe `page`, `size` e `total` como vêm no `Page` do shared. O `error` dos campos recebe um texto pronto: a API devolve códigos, então traduza antes, com `readErrors` ou `useSubmit`.
+- Para escolher uma entre muitas opções, `SearchSelectField`, com `options` (a tela já tem a lista) ou `search` (busca na API). Até umas 10 opções, `SelectField`.
 - `toast("Produto criado.")` mostra um aviso rápido. Erros não: use `Alert` ou o campo.
 - Um formulário numa tela fica dentro de `<ResetOnLeave>`, senão ela reabre com o que foi digitado antes.
 - `role: "admin"` num item do menu o esconde dos outros perfis.

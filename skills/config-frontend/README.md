@@ -36,7 +36,7 @@ node D:\Projetos\repositorio-skills\skills\config-frontend\scripts\add-frontend.
 | Para as telas de cadastro: chamadas à API, listas com páginas, envio de formulários e textos dos erros | `lib/api.ts`, `use-page.ts`, `use-load.ts`, `use-submit.ts` e `api-errors.ts` |
 | Formulário que não reabre com o que foi digitado antes | `components/reset-on-leave.tsx` |
 
-Os componentes: `Button`, `TextField`, `TextareaField`, `SelectField`, `CheckboxField`, `SearchForm`, `LoadError`, `Card`, `Badge`, `Alert`, `Skeleton`, `PageHeader`, `EmptyState`, `Table`, `Pagination`, `Dialog` e `ConfirmDialog`.
+Os componentes: `Button`, `TextField`, `TextareaField`, `SelectField`, `SearchSelectField` (escolha com busca, para listas longas), `CheckboxField`, `SearchForm`, `LoadError`, `Card`, `Badge`, `Alert`, `Skeleton`, `PageHeader`, `EmptyState`, `Table`, `Pagination`, `Dialog` e `ConfirmDialog`.
 
 ## Com ou sem login
 
@@ -48,7 +48,7 @@ Os componentes: `Button`, `TextField`, `TextareaField`, `SelectField`, `Checkbox
 
 ## O que não faz
 
-As telas de cada funcionalidade (use a [`frontend-crud`](../frontend-crud/README.md)), gráficos, calendário e tradução para outros idiomas.
+As telas de cada funcionalidade (use a [`frontend-crud`](../frontend-crud/README.md)), gráficos (use a [`frontend-dashboard`](../frontend-dashboard/README.md)), calendário e tradução para outros idiomas.
 
 ## Se der erro
 
@@ -64,3 +64,4 @@ As telas de cada funcionalidade (use a [`frontend-crud`](../frontend-crud/README
 |---|---|---|
 | 2026-12-28 | `(este commit)` | Primeira versão. Faz o papel da `frontend-next-config` do curso, com código próprio: script no lugar de passos à mão, ligação com o login da `config-auth`, tema claro e escuro, e 3 bibliotecas no lugar de mais de 20 |
 | 2026-12-28 | `(este commit)` | Caixa de marcar, avisos rápidos, busca, página inicial, itens de menu por perfil e o que as telas de cadastro precisam para falar com a API |
+| 2026-12-28 | `(este commit)` | Novo campo de escolha com busca, `SearchSelectField`: funciona só com o teclado, ignora acentos e aceita uma lista pronta ou uma busca na API. Num projeto antigo, copie `components/ui/search-select.tsx` e `lib/options.ts`, e acrescente `export` a `FieldProps`, `CONTROL`, `useField` e `Field` em `field.tsx` |

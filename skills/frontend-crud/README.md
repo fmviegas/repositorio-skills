@@ -41,3 +41,4 @@ Em `apps/frontend/src`, no exemplo dos produtos:
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-28 | `(este commit)` | Primeira versão. Os exemplos saíram de um cadastro de produtos completo, com os mesmos campos do exemplo do curso, testado com o banco e no navegador |
+| 2026-12-28 | `(este commit)` | Campo de escolha com busca, para ligar um cadastro a outro (a categoria do produto, por exemplo) |

@@ -39,6 +39,7 @@ spec/
 ├── README.md                    como funciona
 ├── memory/produto.md            o que é o produto e as regras dele (a preencher)
 ├── memory/contexto-tecnico.md   a stack, os limites e as decisões
+├── sistema/                     como o sistema funciona hoje: um arquivo por assunto
 ├── shared/como-escrever.md      regras para escrever
 ├── shared/como-executar.md      regras para executar e anotar
 ├── templates/modelo-base.md     para qualquer mudança
@@ -46,7 +47,9 @@ spec/
 └── changes/                     as specs em aberto; as concluídas vão para archive/
 ```
 
-O `CLAUDE.md` do projeto ganha uma seção que aponta para `spec/`. Tudo vai para o git: não escreva senhas nem dados de pessoas reais numa spec.
+O `CLAUDE.md` do projeto ganha uma seção que aponta para `spec/`. A cada spec concluída, o Claude atualiza `spec/sistema/`: quem pode fazer o quê, os limites e as regras de cada assunto, sem falar de código. Assim, para saber a regra de hoje, ninguém precisa juntar as specs antigas.
+
+Tudo vai para o git: não escreva senhas nem dados de pessoas reais numa spec.
 
 ## Se der erro
 
@@ -62,3 +65,4 @@ O `CLAUDE.md` do projeto ganha uma seção que aponta para `spec/`. Tudo vai par
 | 2026-12-28 | `(este commit)` | Primeira versão, baseada no SDD do curso (`13-specs-sem-evidencias`). Diferenças: usa as nossas skills, espera a aprovação antes de construir, exige dizer como cada tarefa foi conferida, inclui a conferência das telas e serve para projetos de outras stacks |
 | 2026-12-28 | `(este commit)` | O modelo de cadastro usa a [`frontend-crud`](../frontend-crud/README.md) nas telas, e o contexto técnico cita a [`config-users`](../config-users/README.md) |
 | 2026-12-28 | `(este commit)` | O contexto técnico e o modelo de cadastro citam as skills de SQL, que são o padrão, e as do Prisma |
+| 2026-12-28 | `(este commit)` | Nova pasta `spec/sistema/`, com as regras de hoje por assunto, atualizada ao concluir cada spec. As regras e os erros passam a ser escritos como "Quando X, então Y". As ideias vieram do formato do OpenSpec, sem instalar a ferramenta |

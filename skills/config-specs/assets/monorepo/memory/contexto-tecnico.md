@@ -18,6 +18,7 @@ Estas partes entram no projeto quando a skill delas roda. Confira se já estão 
 | Banco: Postgres com Prisma 8 (no lugar da `config-sql`, se foi pedido) | `config-prisma` | `apps/backend/prisma.config.ts` |
 | Login (sessão em cookie) | `config-auth` | `modules/auth` |
 | Menu e componentes | `config-frontend` | `apps/frontend/src/components/app-shell.tsx` |
+| Componentes de gráfico, para o painel | `frontend-dashboard` | `apps/frontend/src/components/charts` |
 | Administradores e telas de usuários | `config-users` | `apps/backend/src/modules/auth/roles.ts` |
 
 O `README.md` da raiz diz como rodar, testar e configurar.

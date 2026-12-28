@@ -1,6 +1,6 @@
 ---
 name: frontend-crud
-description: Cria ou altera as telas de cadastro de uma entidade no frontend Next.js (como /produtos) a partir das rotas que já existem na API - lista com busca, páginas e exclusão com confirmação, um formulário só para criar e alterar (texto, preço, lista de opções, caixas de marcar), mensagens de erro em cada campo, avisos de sucesso, item no menu e testes dos textos. Use sempre que o usuário pedir uma tela, página ou formulário para cadastrar, listar, editar ou excluir algo, um CRUD no frontend, ou para ligar uma tela à API. Exige a config-frontend e as rotas prontas (use backend-nest-controller). Não cria o menu nem os componentes de base.
+description: Cria ou altera as telas de cadastro de uma entidade no frontend Next.js (como /produtos) a partir das rotas que já existem na API - lista com busca, páginas e exclusão com confirmação, um formulário só para criar e alterar (texto, preço, lista de opções, escolha com busca, caixas de marcar), mensagens de erro em cada campo, avisos de sucesso, item no menu e testes dos textos. Use sempre que o usuário pedir uma tela, página ou formulário para cadastrar, listar, editar ou excluir algo, um CRUD no frontend, ou para ligar uma tela à API. Exige a config-frontend e as rotas prontas (use backend-nest-controller). Não cria o menu nem os componentes de base.
 ---
 
 # frontend-crud
@@ -20,7 +20,7 @@ description: Cria ou altera as telas de cadastro de uma entidade no frontend Nex
 
 1. **As rotas têm de existir.** Leia o controller, a entrada e a saída dos casos de uso. Se faltar uma, ofereça a `backend-nest-controller`; não invente resposta de mentira.
 2. **A base visual também:** `src/components/app-shell.tsx`. Se não houver, ofereça a `config-frontend`.
-   Se houver, mas faltar `lib/use-submit.ts` ou `components/reset-on-leave.tsx`, a base é de uma versão antiga. Diga isso, e com o acordo do usuário copie de `../config-frontend/assets/` só o que falta. Um arquivo que existe e difere, como `field.tsx`, `navigation.ts` e `app-shell.tsx`, se junta à mão.
+   Se houver, mas faltar `lib/use-submit.ts`, `components/reset-on-leave.tsx` ou, quando for usar, `components/ui/search-select.tsx`, a base é de uma versão antiga. Diga isso, e com o acordo do usuário copie de `../config-frontend/assets/` só o que falta. Um arquivo que existe e difere, como `field.tsx`, `navigation.ts` e `app-shell.tsx`, se junta à mão.
 3. **Decida com o que o usuário já disse; pergunte só o que faltar:** colunas da lista, campo da busca, texto de cada opção, quem pode usar. Endereço em português, no plural: `/produtos`. Arquivos e código em inglês.
 
 ## Passos
@@ -45,6 +45,27 @@ Como no exemplo: chama o caso de uso de verdade com valores inválidos, um por r
 - `useSubmit` trava o botão, põe cada erro no campo e leva o foco ao primeiro. O `name` do campo é **o nome dele na API**.
 - Quem valida é a API. Não repita as regras na tela: use só `hint` para avisar antes.
 - Converta aqui o que o formulário entrega como texto: caixa de marcar com `data.has("featured")`; preço com `parsePrice`; opcional vazio vira `null`, para apagar o que havia.
+- **Escolher outro cadastro**, como a categoria do produto, é um `SearchSelectField`, de `components/ui/search-select`. O `name` é o do id na API, e vazio vira `null`, se for opcional:
+  ```tsx
+  <SearchSelectField
+    label="Categoria"
+    name="categoryId"
+    search={searchCategories}
+    defaultValue={
+      product && { value: product.categoryId, label: product.categoryName }
+    }
+    error={errors.fields.categoryId}
+  />
+  ```
+  ```ts
+  // Em lib/categories-api.ts. As primeiras 20 bastam: a pessoa digita mais letras.
+  export const searchCategories = async (search: string): Promise<Option[]> =>
+    (await listCategories({ page: 1, search })).items.map((category) => ({
+      value: category.id,
+      label: category.name,
+    }));
+  ```
+  Ao alterar, o campo precisa do **nome** da opção atual, e não só do id. Se a API não o devolve, diga o que falta e pergunte. Uma lista curta que a tela já tem vai em `options`, no lugar de `search`; até umas 10 opções, use `SelectField`.
 - `noValidate` e `method="post"` ficam como no exemplo.
 - Ao terminar: `toast("Produto criado.")` e volta para a lista.
 
