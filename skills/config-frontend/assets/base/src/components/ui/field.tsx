@@ -46,6 +46,33 @@ export function TextareaField({
   );
 }
 
+/** No `FormData`, um campo marcado vale `"on"`; desmarcado, não aparece: use `data.has(name)`. */
+export function CheckboxField({
+  label,
+  hint,
+  error,
+  className,
+  ...props
+}: Omit<ComponentProps<"input">, "type"> & FieldProps) {
+  const field = useField({ hint, error }, props.id);
+  return (
+    <div>
+      <div className="flex items-start gap-2.5">
+        <input
+          type="checkbox"
+          {...props}
+          {...field}
+          className={cn("mt-1 size-4 shrink-0 accent-primary", className)}
+        />
+        <label htmlFor={field.id} className="text-sm font-medium">
+          {label}
+        </label>
+      </div>
+      <Note id={field.id} hint={hint} error={error} />
+    </div>
+  );
+}
+
 /** As opções vão dentro, como `<option>`. */
 export function SelectField({
   label,
@@ -79,24 +106,25 @@ function Field({
   id,
   children,
 }: FieldProps & { id: string; children: ReactNode }) {
-  const note = error || hint;
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
       {children}
-      {note && (
-        <p
-          id={`${id}-note`}
-          className={cn(
-            "text-sm",
-            error ? "text-danger" : "text-muted-foreground",
-          )}
-        >
-          {note}
-        </p>
-      )}
+      <Note id={id} hint={hint} error={error} />
     </div>
+  );
+}
+
+function Note({ id, hint, error }: Omit<FieldProps, "label"> & { id: string }) {
+  if (!error && !hint) return null;
+  return (
+    <p
+      id={`${id}-note`}
+      className={cn("text-sm", error ? "text-danger" : "text-muted-foreground")}
+    >
+      {error || hint}
+    </p>
   );
 }

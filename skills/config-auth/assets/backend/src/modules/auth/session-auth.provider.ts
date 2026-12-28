@@ -33,6 +33,13 @@ export class SessionAuth extends SessionCookieProvider<LoggedUser> {
     userId,
   }: SessionRecord): Promise<LoggedUser | null> {
     const user = await this.users.findById(userId);
-    return user && { id: user.id, name: user.name, email: user.email };
+    return (
+      user && {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      }
+    );
   }
 }

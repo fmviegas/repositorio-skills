@@ -1,6 +1,7 @@
 import {
   EmailRule,
   Entity,
+  InRule,
   MaxLengthRule,
   MinLengthRule,
   PersonNameRule,
@@ -10,11 +11,17 @@ import {
   type ValidationField,
 } from '__NAMESPACE__/shared';
 
+/** O que a pessoa pode fazer: `admin` cuida dos usuários; `user` é todo o resto. */
+export const USER_ROLES = ['user', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 export interface UserProps extends EntityProps {
   readonly name: string;
   readonly email: string;
   /** Hash da senha, gerado por um `PasswordHasher`. Nunca a senha digitada. */
   readonly passwordHash: string;
+  /** Sem ele, `user`: ninguém vira administrador por esquecimento. */
+  readonly role?: UserRole;
 }
 
 /**
@@ -36,6 +43,10 @@ export class User extends Entity<UserProps> {
 
   get passwordHash(): string {
     return this.props.passwordHash;
+  }
+
+  get role(): UserRole {
+    return this.props.role ?? 'user';
   }
 
   // Os valores podem vir de uma requisição: o que não for texto segue como veio, e a validação acusa.
@@ -67,6 +78,7 @@ export class User extends Entity<UserProps> {
     Validator.validate([
       ...User.profileFields(this.props),
       { fieldCode: 'user.passwordHash', value: this.props.passwordHash, rules: [new RequiredRule()] },
+      { fieldCode: 'user.role', value: this.role, rules: [new InRule(USER_ROLES)] },
     ]);
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { User, type UserRepository } from '__NAMESPACE__/auth';
+import { User, type UserRepository, type UserRole } from '__NAMESPACE__/auth';
 import { ConflictError } from '__NAMESPACE__/shared';
 import { isUniqueViolation } from '../../prisma/errors.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -35,10 +35,14 @@ export class PrismaUserRepository implements UserRepository {
 }
 
 function toRow(user: User) {
-  const { id, name, email, passwordHash, createdAt, updatedAt } = user;
-  return { id, name, email, passwordHash, createdAt, updatedAt };
+  const { id, name, email, passwordHash, role, createdAt, updatedAt } =
+    user;
+  return { id, name, email, passwordHash, role, createdAt, updatedAt };
 }
 
-function toEntity(row: ReturnType<typeof toRow>): User {
-  return new User(row);
+/** No banco, o perfil é um texto: a entidade confere se é um dos que existem. */
+function toEntity(
+  row: Omit<ReturnType<typeof toRow>, 'role'> & { role: string },
+): User {
+  return new User({ ...row, role: row.role as UserRole });
 }

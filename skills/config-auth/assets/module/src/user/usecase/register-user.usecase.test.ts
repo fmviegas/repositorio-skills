@@ -73,6 +73,12 @@ describe('RegisterUser', () => {
     expect(users.saved).toEqual([]);
   });
 
+  it('ignora um perfil enviado no cadastro: ninguém se faz administrador', async () => {
+    await registerUser.execute({ ...input, role: 'admin' } as RegisterUserInput);
+
+    expect(users.saved[0].role).toBe('user');
+  });
+
   it.each(['', '   ', null, undefined])('rejeita a senha vazia: %j', async password => {
     expect(await failure({ password })).toEqual(['user.password.required']);
   });

@@ -1,6 +1,6 @@
 ---
 name: config-auth
-description: Adiciona cadastro e login completos a um monorepo Turborepo/npm com Next.js, NestJS e Prisma 8, de forma determinística a partir de templates - módulo de domínio auth (User, RegisterUser, AuthenticateUser), tabelas users e sessions, rotas /auth/register, /auth/login, /auth/logout e /auth/me com sessão em cookie, limite de tentativas, login obrigatório em todas as rotas do backend, telas /cadastro, /login e /conta, e testes. Use sempre que o usuário pedir para criar, adicionar ou configurar login, autenticação, cadastro de usuários, sessão ou proteção de rotas num projeto que ainda não tem. Exige a config-shared e a config-prisma. Não usa JWT e não faz recuperação de senha, confirmação de e-mail, login social nem perfis de acesso.
+description: Adiciona cadastro e login completos a um monorepo Turborepo/npm com Next.js, NestJS e Prisma 8, de forma determinística a partir de templates - módulo de domínio auth (User, RegisterUser, AuthenticateUser), tabelas users e sessions, rotas /auth/register, /auth/login, /auth/logout e /auth/me com sessão em cookie, limite de tentativas, login obrigatório em todas as rotas do backend, telas /cadastro, /login e /conta, e testes. Use sempre que o usuário pedir para criar, adicionar ou configurar login, autenticação, cadastro de usuários, sessão ou proteção de rotas num projeto que ainda não tem. Exige a config-shared e a config-prisma. Não usa JWT e não faz recuperação de senha, confirmação de e-mail, login social nem administração de usuários (use config-users).
 ---
 
 # config-auth
@@ -40,16 +40,16 @@ node <skill-dir>/scripts/add-auth.mjs [--project <raiz-do-monorepo>]
 
 ## Depois de rodar
 
-- **Sucesso:** mostre as três telas, as quatro rotas e a regra nova: rota sem `@Public()` exige login. Repasse as linhas `NOTE:`. Se listarem rotas que passaram a exigir login, **pergunte quais devem ser públicas**; não decida sozinho. Ofereça pôr um link para `/login` na página inicial. Se o frontend tiver a base da `config-frontend` (`src/components/app-shell.tsx`), rode essa skill de novo para as telas pedirem login; se não tiver, ofereça-a. Lembre do que falta para produção: HTTPS, mesmo domínio para o site e a API, `CORS_ORIGINS` e `NODE_ENV=production` (está no README do projeto).
+- **Sucesso:** mostre as três telas, as quatro rotas e a regra nova: rota sem `@Public()` exige login. Repasse as linhas `NOTE:`. Se listarem rotas que passaram a exigir login, **pergunte quais devem ser públicas**; não decida sozinho. Ofereça pôr um link para `/login` na página inicial. Se o frontend tiver a base da `config-frontend` (`src/components/app-shell.tsx`), rode essa skill de novo para as telas pedirem login; se não tiver, ofereça-a. Se for preciso administrar usuários ou ter rotas só para alguns perfis, ofereça a `config-users`, depois da `config-frontend`. Lembre do que falta para produção: HTTPS, mesmo domínio para o site e a API, `CORS_ORIGINS` e `NODE_ENV=production` (está no README do projeto).
 - **Falha nas etapas 1 ou 2:** nada foi criado. Repasse o motivo. Se já existir um login, **nunca ofereça apagar**.
 - **Falha depois:** repasse a linha `FAILED at step N/10`. Não termine os passos à mão. Pergunte antes de desfazer: com o git limpo no início, `git status` mostra tudo que mudou. O git não mostra `modules/auth/dist`, que ele ignora: se sobrar, apague a pasta `modules/auth`, senão a skill diz que o módulo já existe. Se as tabelas já tiverem sido criadas (etapa 10), elas continuam no banco: avise.
 
 ## O que não está incluído
 
-Recuperação de senha e confirmação de e-mail (precisam de um serviço de e-mail), login com Google e perfis de acesso (admin etc.). Diga isso se o usuário esperar por eles.
+Recuperação de senha e confirmação de e-mail (precisam de um serviço de e-mail) e login com Google. Todo usuário já nasce com um perfil (`user`), mas as telas, as rotas e o `@Roles()` vêm com a `config-users`. Diga isso se o usuário esperar por eles.
 
 ## Mudar os templates
 
-São uma cópia do login do projeto `meu-projeto`, onde nasceram. O único placeholder é `__NAMESPACE__`. Um arquivo novo em `assets/` passa a ser copiado. Depois de mudar, rode a skill num projeto novo.
+São uma cópia do login do projeto `meu-projeto`, onde nasceram. O único placeholder é `__NAMESPACE__`. Um arquivo novo em `assets/` passa a ser copiado. A `config-users` tem cópias, com acréscimos, de `auth.module.ts` e `prisma-user.repository.ts`: mude lá também. Depois de mudar, rode a skill num projeto novo.
 
 `README.md` nesta pasta é o guia para pessoas. Sempre que mudar este `SKILL.md`, o script ou os templates, atualize-o no mesmo commit, com uma linha em "Histórico de mudanças".

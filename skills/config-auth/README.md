@@ -47,7 +47,9 @@ O cadastro avisa quando o e-mail já está em uso; evitar isso exigiria a confir
 
 ## O que não faz
 
-Recuperação de senha, confirmação de e-mail, login com Google, perfis de acesso e login para aplicativo de celular.
+Recuperação de senha, confirmação de e-mail, login com Google e login para aplicativo de celular.
+
+Todo usuário nasce com o perfil `user`. Para ter administradores e telas de usuários, use a [`config-users`](../config-users/README.md).
 
 ## O que ela muda no projeto
 
@@ -77,3 +79,4 @@ Recuperação de senha, confirmação de e-mail, login com Google, perfis de ace
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão, com o login do `meu-projeto`. Faz o papel da `spec-backend-auth-basic` do curso, com sessão em cookie no lugar de JWT, scrypt no lugar de bcrypt e as telas |
 | 2026-12-28 | `(este commit)` | O `SKILL.md` indica a [`config-frontend`](../config-frontend/README.md) no fim, para as telas com menu pedirem login |
+| 2026-12-28 | `(este commit)` | Cada usuário tem um perfil (`user` ou `admin`), que a [`config-users`](../config-users/README.md) usa. As chamadas à API saíram de `auth-api.ts` para `lib/api.ts`, que serve a todas as telas |

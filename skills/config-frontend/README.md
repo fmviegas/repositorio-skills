@@ -1,6 +1,6 @@
 # config-frontend
 
-Skill que adiciona a **base visual** ao frontend: menu lateral, tela de painel, cores e componentes prontos.
+Skill que adiciona a **base visual** ao frontend: menu lateral, painel, página inicial, cores, componentes e o que as telas usam para falar com a API.
 
 > Este arquivo é a documentação para pessoas. As instruções para o agente (Claude) ficam no [`SKILL.md`](SKILL.md). Sempre que a skill mudar, atualize os dois.
 
@@ -30,9 +30,13 @@ node D:\Projetos\repositorio-skills\skills\config-frontend\scripts\add-frontend.
 | Itens do menu | `lib/navigation.ts` |
 | Tela inicial, em `/painel` | `app/(app)/painel` |
 | Cores, no claro e no escuro, conforme o sistema da pessoa | `app/theme.css` |
+| Página inicial (`/`), se ainda for a do Next | `app/page.tsx` |
 | Componentes | `components/ui` |
+| Avisos rápidos: `toast("Produto criado.")` | `lib/toast.ts` |
+| Para as telas de cadastro: chamadas à API, listas com páginas, envio de formulários e textos dos erros | `lib/api.ts`, `use-page.ts`, `use-load.ts`, `use-submit.ts` e `api-errors.ts` |
+| Formulário que não reabre com o que foi digitado antes | `components/reset-on-leave.tsx` |
 
-Os componentes: `Button`, `TextField`, `TextareaField`, `SelectField`, `Card`, `Badge`, `Alert`, `Skeleton`, `PageHeader`, `EmptyState`, `Table`, `Pagination`, `Dialog` e `ConfirmDialog`.
+Os componentes: `Button`, `TextField`, `TextareaField`, `SelectField`, `CheckboxField`, `SearchForm`, `LoadError`, `Card`, `Badge`, `Alert`, `Skeleton`, `PageHeader`, `EmptyState`, `Table`, `Pagination`, `Dialog` e `ConfirmDialog`.
 
 ## Com ou sem login
 
@@ -44,7 +48,7 @@ Os componentes: `Button`, `TextField`, `TextareaField`, `SelectField`, `Card`, `
 
 ## O que não faz
 
-As telas de cada funcionalidade, a página inicial (`/`), gráficos, calendário e tradução para outros idiomas.
+As telas de cada funcionalidade (use a [`frontend-crud`](../frontend-crud/README.md)), gráficos, calendário e tradução para outros idiomas.
 
 ## Se der erro
 
@@ -59,3 +63,4 @@ As telas de cada funcionalidade, a página inicial (`/`), gráficos, calendário
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-28 | `(este commit)` | Primeira versão. Faz o papel da `frontend-next-config` do curso, com código próprio: script no lugar de passos à mão, ligação com o login da `config-auth`, tema claro e escuro, e 3 bibliotecas no lugar de mais de 20 |
+| 2026-12-28 | `(este commit)` | Caixa de marcar, avisos rápidos, busca, página inicial, itens de menu por perfil e o que as telas de cadastro precisam para falar com a API |

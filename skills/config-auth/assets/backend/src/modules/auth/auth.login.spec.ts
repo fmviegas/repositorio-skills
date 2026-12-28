@@ -36,7 +36,12 @@ describe('Login', () => {
       password,
     }).expect(200);
 
-    const user = { id: users.saved[0].id, name: 'Ana Souza', email };
+    const user = {
+      id: users.saved[0].id,
+      name: 'Ana Souza',
+      email,
+      role: 'user',
+    };
     expect(body).toEqual(user);
     const [cookie] = headers['set-cookie'] as unknown as string[];
     expect(cookie).toMatch(/^__Host-sid=/);

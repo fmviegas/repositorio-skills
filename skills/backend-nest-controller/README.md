@@ -30,6 +30,7 @@ cria as rotas de produto: qualquer um lista, só quem está logado cria e altera
 | Situação | Resposta |
 |---|---|
 | Sem login numa rota protegida | 401 |
+| Com login, mas sem o perfil exigido por `@Roles()` | 403 |
 | Não existe, ou é de outra pessoa | 404 |
 | Valor repetido | 409 |
 | Campo inválido ou faltando | 422 |
@@ -40,3 +41,4 @@ cria as rotas de produto: qualquer um lista, só quem está logado cria e altera
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão. Baseada na skill de mesmo nome do curso, com login por cookie no lugar de JWT e testes automáticos além do arquivo `.http` |
 | 2026-12-26 | `(este commit)` | Num projeto sem login, oferece a `config-auth` |
+| 2026-12-28 | `(este commit)` | Rotas só para administradores, com o `@Roles()` da [`config-users`](../config-users/README.md) |

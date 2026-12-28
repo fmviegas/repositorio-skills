@@ -74,6 +74,7 @@ export function SignedInShell({ children }: { children: ReactNode }) {
     <AppShell
       account={{
         name: user.name,
+        role: user.role,
         href: "/conta",
         onLogout: handleLogout,
         leaving,

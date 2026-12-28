@@ -15,13 +15,15 @@ const TOTAL = 10;
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = path.join(SKILL, 'assets');
 const NEW_MODULE = path.join(SKILL, '..', 'config-new-module', 'scripts', 'new-module.mjs');
+// Sem login, as chamadas à API são da config-frontend: aqui elas são trocadas pelas que levam o cookie.
+const OPEN_FRONTEND = path.join(SKILL, '..', 'config-frontend', 'assets', 'open');
 const BACKEND_DEPS = { '@nestjs/authentication': '^1.1.0', '@nestjs/throttler': '^6.8.0' };
 const VITEST = '^4.1.2';
 const MIGRATION = 'auth-create-users-and-sessions';
 const FRONTEND_TESTS = ['vitest.config.ts', 'src/lib/form-errors.test.ts'];
 // O que o domínio usa do shared: um projeto com uma cópia antiga pode não ter.
 const SHARED_NAMES = [
-  'ConflictError', 'CreateRepository', 'EmailRule', 'Entity', 'FindByIdRepository', 'MaxLengthRule', 'MinLengthRule',
+  'ConflictError', 'CreateRepository', 'EmailRule', 'Entity', 'FindByIdRepository', 'InRule', 'MaxLengthRule', 'MinLengthRule',
   'PersonNameRule', 'StrongPasswordRule', 'UnauthorizedError', 'UseCase', 'ValidationField', 'Validator',
 ];
 
@@ -239,8 +241,14 @@ const templates = [
     .filter((rel) => withFrontendTests || !FRONTEND_TESTS.includes(rel))
     .map((rel) => [`frontend/${rel}`, inFrontend(rel)]),
 ];
+/** Um arquivo da config-frontend sem login, ainda como ela o criou. */
+const replaceable = (dest) => {
+  const original = path.join(OPEN_FRONTEND, path.relative(frontendDir, dest));
+  const same = (file) => read(file).replace(/\r\n/g, '\n');
+  return !path.relative(frontendDir, dest).startsWith('..') && fs.existsSync(original) && same(original) === same(dest);
+};
 for (const [, dest] of templates) {
-  if (fs.existsSync(dest)) refuse(`${path.relative(root, dest)} já existe. A skill nunca sobrescreve arquivos.`);
+  if (fs.existsSync(dest) && !replaceable(dest)) refuse(`${path.relative(root, dest)} já existe. A skill nunca sobrescreve arquivos.`);
 }
 
 const edits = new Map();

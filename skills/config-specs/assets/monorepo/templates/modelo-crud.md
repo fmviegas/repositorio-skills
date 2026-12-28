@@ -40,7 +40,7 @@ Execução: `spec/shared/como-executar.md`.
 
 ### Preparo
 
-- [ ] Conferir se o banco, o login (se alguém precisar entrar) e o menu já estão no projeto, pela tabela de `spec/memory/contexto-tecnico.md`. Se faltar algum, parar e avisar.
+- [ ] Conferir se o banco, o login (se alguém precisar entrar), o menu e os administradores (se algo for só deles) já estão no projeto, pela tabela de `spec/memory/contexto-tecnico.md`. Se faltar algum, parar e avisar.
 - [ ] Criar o módulo `{{modulo}}`, se não existir, com a skill `config-new-module`.
 
 ### Negócio
@@ -56,10 +56,12 @@ Execução: `spec/shared/como-executar.md`.
 
 ### Frontend
 
-- [ ] Criar as chamadas à API de {{menu}}, com `credentials: "include"` se houver login, e os textos de cada código de erro.
-- [ ] Criar a lista em `src/app/(app)/{{rota}}/page.tsx` com `PageHeader`, `Table`, `Pagination` e `EmptyState`: mostra quando está carregando, vazia ou com erro.
-- [ ] Criar o formulário, o mesmo para cadastrar e alterar, com os campos de `components/ui/field.tsx`: o erro da API aparece no campo certo, e o que foi digitado não se perde.
-- [ ] Remover pela lista com o `ConfirmDialog`: a lista se atualiza, e a falha aparece na janela.
+Com a skill `frontend-crud`, em `src/app/(app)/{{endereço em português}}`:
+
+- [ ] Criar as chamadas à API e um texto para cada código de erro: o teste confere os textos com o domínio.
+- [ ] Criar a lista, com busca e páginas: mostra quando está carregando, vazia ou com erro.
+- [ ] Criar o formulário, o mesmo para cadastrar e alterar: o erro da API aparece no campo certo, o que foi digitado não se perde, e "Novo" abre vazio depois de um cadastro.
+- [ ] Excluir pela lista, com confirmação: a lista se atualiza, e a falha aparece na janela.
 - [ ] Acrescentar "{{menu}}" em `src/lib/navigation.ts`.
 
 ### Conferência

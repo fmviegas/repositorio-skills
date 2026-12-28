@@ -30,6 +30,7 @@ describe('PrismaUserRepository', () => {
       name: 'Ana Souza',
       email: 'ana@exemplo.com',
       passwordHash: 'hash',
+      role: 'admin',
     });
 
   it('devolve o usuário como foi gravado, com todos os campos', async () => {

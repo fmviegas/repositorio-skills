@@ -1,5 +1,5 @@
 import { EmailRule, MaxLengthRule, RequiredRule, UnauthorizedError, Validator, type UseCase } from '__NAMESPACE__/shared';
-import { User } from '../model';
+import { User, type UserRole } from '../model';
 import type { PasswordHasher, UserRepository } from '../provider';
 
 export interface AuthenticateUserInput {
@@ -12,6 +12,7 @@ export interface AuthenticateUserOutput {
   readonly id: string;
   readonly name: string;
   readonly email: string;
+  readonly role: UserRole;
 }
 
 /** Confere o e-mail e a senha de quem quer entrar. Criar a sessão é do backend. */
@@ -40,6 +41,6 @@ export class AuthenticateUser implements UseCase<AuthenticateUserInput, Authenti
     const valid = await this.hasher.verify(password, user?.passwordHash);
     if (!user || !valid) throw new UnauthorizedError('user.invalid.credentials');
 
-    return { id: user.id, name: user.name, email: user.email };
+    return { id: user.id, name: user.name, email: user.email, role: user.role };
   }
 }

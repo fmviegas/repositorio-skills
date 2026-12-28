@@ -51,10 +51,10 @@ describe('AuthenticateUser', () => {
       (reason: unknown) => reason,
     );
 
-  it('devolve só id, nome e e-mail, mesmo com outras maiúsculas no e-mail', async () => {
+  it('devolve só id, nome, e-mail e perfil, mesmo com outras maiúsculas no e-mail', async () => {
     const output = await authenticate.execute({ email: ' ANA@example.com ', password: 'Senha#123' });
 
-    expect(output).toEqual({ id: ana.id, name: 'Ana Silva', email: 'ana@example.com' });
+    expect(output).toEqual({ id: ana.id, name: 'Ana Silva', email: 'ana@example.com', role: 'user' });
   });
 
   it('dá o mesmo erro para senha errada e e-mail inexistente', async () => {

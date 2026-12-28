@@ -5,9 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { activeHref, NAVIGATION } from "@/lib/navigation";
+import { activeHref, NAVIGATION, visibleSections } from "@/lib/navigation";
 import { Button } from "./ui/button";
 import { Modal } from "./ui/dialog";
+import { Toaster } from "./ui/toaster";
 
 const APP_NAME = "__APP_NAME__";
 
@@ -18,6 +19,8 @@ interface AppShellProps {
     href: string;
     onLogout: () => void;
     leaving: boolean;
+    /** O perfil, que decide os itens do menu. */
+    role?: string;
   };
   children: ReactNode;
 }
@@ -38,7 +41,7 @@ export function AppShell({ account, children }: AppShellProps) {
 
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto border-r border-border bg-surface lg:block">
         <Brand />
-        <Navigation />
+        <Navigation role={account?.role} />
       </aside>
 
       <Modal
@@ -59,7 +62,7 @@ export function AppShell({ account, children }: AppShellProps) {
               <X aria-hidden className="size-5" />
             </Button>
           </div>
-          <Navigation onNavigate={closeMenu} />
+          <Navigation role={account?.role} onNavigate={closeMenu} />
         </div>
       </Modal>
 
@@ -108,6 +111,7 @@ export function AppShell({ account, children }: AppShellProps) {
           {children}
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }
@@ -124,11 +128,18 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Navigation({ onNavigate }: { onNavigate?: () => void }) {
-  const active = activeHref(usePathname(), NAVIGATION);
+function Navigation({
+  role,
+  onNavigate,
+}: {
+  role?: string;
+  onNavigate?: () => void;
+}) {
+  const sections = visibleSections(NAVIGATION, role);
+  const active = activeHref(usePathname(), sections);
   return (
     <nav aria-label="Principal" className="space-y-6 px-3 py-2">
-      {NAVIGATION.map((section, index) => (
+      {sections.map((section, index) => (
         <div key={section.label ?? index}>
           {section.label && (
             <p className="mb-1 px-3 text-sm text-muted-foreground">

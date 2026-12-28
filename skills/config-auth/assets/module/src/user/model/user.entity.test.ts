@@ -28,7 +28,13 @@ describe('User', () => {
     expect(() => user.clone({ name: '' })).toThrow(ValidationException);
   });
 
+  it('é um usuário comum, a não ser que digam outro perfil', () => {
+    expect(new User(valid).role).toBe('user');
+    expect(new User({ ...valid, role: 'admin' }).role).toBe('admin');
+  });
+
   it.each([
+    [{ ...valid, role: 'root' }, ['user.role.not.allowed']],
     [{ ...valid, name: 'A' }, ['user.name.min.length']],
     [{ ...valid, name: `A${'a'.repeat(100)}` }, ['user.name.max.length']],
     [{ ...valid, name: 'Ana 2' }, ['user.name.invalid.name']],

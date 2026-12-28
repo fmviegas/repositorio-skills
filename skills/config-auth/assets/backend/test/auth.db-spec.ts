@@ -71,7 +71,7 @@ describe('Cadastro e login com o banco de verdade', () => {
 
     const me = () => request(server).get('/auth/me').set('Cookie', cookie);
     const { body } = await me().expect(200);
-    expect(body).toEqual(user);
+    expect(body).toEqual({ ...user, role: 'user' });
 
     await request(server)
       .post('/auth/logout')

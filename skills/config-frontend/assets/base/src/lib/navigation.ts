@@ -4,6 +4,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Só aparece para quem tem este perfil. Esconder não protege: quem recusa é a API. */
+  role?: string;
 }
 
 export interface NavSection {
@@ -16,6 +18,19 @@ export interface NavSection {
 export const NAVIGATION: NavSection[] = [
   { items: [{ label: "Painel", href: "/painel", icon: LayoutDashboard }] },
 ];
+
+/** O menu de quem tem este perfil. Uma seção sem nenhum item some. */
+export function visibleSections(
+  sections: readonly NavSection[],
+  role?: string,
+): NavSection[] {
+  return sections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => !item.role || item.role === role),
+    }))
+    .filter((section) => section.items.length > 0);
+}
 
 /**
  * O endereço do item a destacar: o que combina com mais partes do caminho.

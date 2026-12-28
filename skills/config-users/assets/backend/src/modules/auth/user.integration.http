@@ -1,0 +1,38 @@
+# Administração de usuários, com a extensão REST Client do VS Code.
+# Antes: cadastre-se em /cadastro com o e-mail abaixo e rode, na raiz do projeto:
+#   npm run user:admin -w apps/backend -- ana@exemplo.com
+@baseUrl = http://localhost:4000
+
+### Entrar como administrador (200). O REST Client guarda o cookie
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana@exemplo.com", "password": "Senha#123" }
+
+### Listar (200; 403 para quem não é administrador)
+GET {{baseUrl}}/users?page=1&size=20&search=
+
+### Criar (201; na segunda vez, 409)
+# @name criar
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{ "name": "Caio Reis", "email": "caio@exemplo.com", "password": "Senha#123", "role": "user" }
+
+### Criar com dados inválidos (422)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{ "name": "", "email": "caio", "password": "1", "role": "root" }
+
+### Buscar um (200)
+GET {{baseUrl}}/users/{{criar.response.body.id}}
+
+### Alterar o nome e a senha (200). Encerra as sessões da pessoa
+PATCH {{baseUrl}}/users/{{criar.response.body.id}}
+Content-Type: application/json
+
+{ "name": "Caio Lima", "password": "Outra#123" }
+
+### Remover (204; na segunda vez, 404)
+DELETE {{baseUrl}}/users/{{criar.response.body.id}}

@@ -1,6 +1,6 @@
 ---
 name: config-frontend
-description: Adiciona a base visual ao frontend Next.js de um monorepo Turborepo/npm, de forma determinística a partir de templates - menu lateral que vira gaveta no celular, barra do topo, tela /painel, cores claras e escuras em theme.css e componentes prontos em src/components/ui (botão, campos de formulário, tabela, paginação, diálogo, confirmação, cartão, aviso, estado vazio). Se o projeto tiver o login da config-auth, as telas de dentro passam a pedir login e mostram a conta e o botão Sair. Use sempre que o usuário pedir para criar ou configurar o layout, o menu, a barra lateral, o painel, o tema, o design system ou os componentes do frontend num projeto que ainda não tem, ou para ligar esse layout ao login. Não cria as telas de cada funcionalidade.
+description: Adiciona a base visual ao frontend Next.js de um monorepo Turborepo/npm, de forma determinística a partir de templates - menu lateral que vira gaveta no celular, barra do topo, tela /painel, cores claras e escuras em theme.css e componentes prontos em src/components/ui (botão, campos de formulário, tabela, paginação, diálogo, confirmação, cartão, aviso, estado vazio), avisos rápidos (toasts), página inicial e o que as telas de cadastro usam para falar com a API. Se o projeto tiver o login da config-auth, as telas de dentro passam a pedir login e mostram a conta e o botão Sair. Use sempre que o usuário pedir para criar ou configurar o layout, o menu, a barra lateral, o painel, o tema, o design system ou os componentes do frontend num projeto que ainda não tem, ou para ligar esse layout ao login. Não cria as telas de cada funcionalidade (use frontend-crud).
 ---
 
 # config-frontend
@@ -27,22 +27,27 @@ node <skill-dir>/scripts/add-frontend.mjs [--project <raiz-do-monorepo>]
 
 1. **Pré-verificação** (nada é criado se falhar): Tailwind 4, atalho `@/*`, `globals.css` com as cores do Next e nenhum arquivo a sobrescrever. Escolhe o modo sozinho: sem login, com login, ou **ligar ao login** uma base que já estava no projeto.
 2. Instala `clsx`, `lucide-react` e `tailwind-merge`.
-3. Copia `assets/base` e `assets/open` (sem login) ou `assets/login`; importa o `theme.css` no `globals.css` e muda o `lang` de `en` para `pt-BR`. Com login, também passa a tela `/conta` para dentro do menu e faz o login e o cadastro abrirem `/painel`. Com Vitest no frontend, copia `assets/tests`.
+3. Copia `assets/base` e `assets/open` (sem login) ou `assets/login`; importa o `theme.css` no `globals.css` e muda o `lang` de `en` para `pt-BR` e o título do Next para o nome do projeto. Troca a página inicial (`/`) só se ainda for a do Next. Com login, também passa a tela `/conta` para dentro do menu e faz o login e o cadastro abrirem `/painel`. Com Vitest no frontend, copia `assets/tests`.
 4. Acrescenta a seção "Telas" ao `README.md` do projeto.
 5. Confere cada arquivo.
 6. Roda build, lint e testes do frontend e confere que as telas respondem.
 
 ## Depois de rodar
 
-- **Sucesso:** diga que a tela inicial é `/painel`, que o menu fica em `src/lib/navigation.ts` e as cores em `src/app/theme.css`. Repasse as linhas `NOTE:`. Pergunte se há uma cor da marca. A página inicial (`/`) ainda é a do Next: ofereça trocá-la ou levá-la para `/painel`.
+- **Sucesso:** diga que a tela inicial é `/painel`, que o menu fica em `src/lib/navigation.ts` e as cores em `src/app/theme.css`. Repasse as linhas `NOTE:`. Pergunte se há uma cor da marca. Se houver login, ofereça a `config-users`, para administrar os usuários.
 - **Falha na etapa 1:** nada foi criado. Repasse o motivo.
 - **Falha depois:** repasse a linha `FAILED at step N/6`. Não termine os passos à mão. Pergunte antes de desfazer: com o git limpo no início, `git status` mostra tudo que mudou.
 
 ## Ao criar telas depois
 
+Para um cadastro (lista, formulário, exclusão), use a `frontend-crud`. Em qualquer tela:
+
 - Crie `src/app/(app)/<nome>/page.tsx`, comece com `PageHeader` e acrescente o item em `navigation.ts`.
 - Use os componentes de `src/components/ui` antes de criar outros, e as cores do tema (`bg-surface`, `text-muted-foreground`, `text-danger`), não cores fixas.
-- `Pagination` recebe `page`, `size` e `total` como vêm no `Page` do shared. O `error` dos campos recebe um texto pronto: a API devolve códigos, então traduza antes, como em `src/lib/form-errors.ts`.
+- `Pagination` recebe `page`, `size` e `total` como vêm no `Page` do shared. O `error` dos campos recebe um texto pronto: a API devolve códigos, então traduza antes, com `readErrors` ou `useSubmit`.
+- `toast("Produto criado.")` mostra um aviso rápido. Erros não: use `Alert` ou o campo.
+- Um formulário numa tela fica dentro de `<ResetOnLeave>`, senão ela reabre com o que foi digitado antes.
+- `role: "admin"` num item do menu o esconde dos outros perfis.
 - O layout só esconde as telas de quem não entrou. **Quem protege os dados é a API**: não escreva dados sigilosos no código de uma página.
 
 ## Mudar os templates

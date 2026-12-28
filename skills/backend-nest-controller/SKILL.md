@@ -33,6 +33,7 @@ Um por agregado, em `apps/backend/src/modules/<modulo>/`, com o nome da rota no 
 - **O que não vem do corpo vai depois dele:** `{ ...body, id, sellerId: user.id }`. Na ordem contrária, quem chama escolheria o dono.
 - `body` é opcional: sem corpo, o Nest passa `undefined`, e o caso de uso tem de responder 422, não 500.
 - Tudo na URL é texto. Números com `new ParseIntPipe({ optional: true })`, sem repetir aqui os valores padrão. O id segue como texto: o caso de uso confere.
+- **Só para administradores:** `@Roles('admin')`, de `modules/auth/roles.ts`, na rota ou no controller inteiro. Se o arquivo não existir, ofereça a `config-users`. Teste o 403 de quem entrou sem o perfil.
 - Use os tipos do caso de uso, com `Omit` do que não vem do corpo. Crie outro tipo só se o formato HTTP for diferente.
 - Rota pública que grava ou confere senha precisa de limite de tentativas (`ThrottlerGuard`), como em `auth.controller.ts`.
 
