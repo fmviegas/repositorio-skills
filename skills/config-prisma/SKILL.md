@@ -1,6 +1,6 @@
 ---
 name: config-prisma
-description: Prepara o banco de dados de um monorepo Turborepo/npm com apps/backend NestJS ESM, de forma determinística a partir de templates - Prisma 8 (contract.prisma, prisma.config.ts, migrações), Postgres 18 no Docker Compose com nome e porta próprios do projeto, PrismaModule/PrismaService ligados ao AppModule, testes com banco separado (test:db), DATABASE_URL no .env e no .env.example, e scripts db:start, db:plan, db:migrate, db:studio etc. No fim sobe o banco e confere build, lint, testes e o servidor conectado. Use sempre que o usuário pedir para configurar, adicionar, instalar ou preparar o banco de dados, o Prisma, o Postgres ou o Docker do banco num projeto que ainda não tem banco. Não cria tabelas (use backend-prisma-tables) nem repositórios (use backend-prisma-repository).
+description: Prepara o banco de dados de um monorepo Turborepo/npm com apps/backend NestJS ESM, de forma determinística a partir de templates - Prisma 8 (contract.prisma, prisma.config.ts, migrações), Postgres 18 no Docker Compose com nome e porta próprios do projeto, PrismaModule/PrismaService ligados ao AppModule, testes com banco separado (test:db), DATABASE_URL no .env e no .env.example, e scripts db:start, db:plan, db:migrate, db:studio etc. No fim sobe o banco e confere build, lint, testes e o servidor conectado. Use só quando o usuário pedir o Prisma, ou um protótipo rápido com ele, num projeto que ainda não tem banco; para banco de dados sem citar o Prisma, use config-sql, que é o padrão. Não cria tabelas (use backend-prisma-tables) nem repositórios (use backend-prisma-repository).
 ---
 
 # config-prisma
@@ -8,6 +8,8 @@ description: Prepara o banco de dados de um monorepo Turborepo/npm com apps/back
 Todo o trabalho é feito por um script determinístico, `scripts/add-prisma.mjs`. **Rode o script; não refaça os passos à mão nem invente outros.** Ele para no primeiro erro com uma mensagem clara.
 
 **É Prisma 8, bem diferente do 7.** Não existem `schema.prisma`, `PrismaClient` gerado, `prisma generate`, `migrate dev` nem `db push`. Não use exemplos do Prisma 7 de memória: consulte https://www.prisma.io/docs/orm/coming-from-prisma-orm-7.md. Também não rode `prisma orm init`: ele substitui o `.env.example` e cria modelos de exemplo.
+
+**O padrão é SQL escrito à mão, pela `config-sql`:** é o que vai para produção. Use esta só se o usuário pediu o Prisma. O projeto fica com um dos dois do começo ao fim: nenhuma skill converte de um para o outro. Se ele disser que o projeto vai para produção, avise disso antes de rodar.
 
 ## Antes de rodar
 

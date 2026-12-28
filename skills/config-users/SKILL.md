@@ -24,8 +24,8 @@ node <skill-dir>/scripts/add-users.mjs [--project <raiz-do-monorepo>]
 
 ## O que o script faz (em ordem)
 
-1. **Pré-verificação** (nada é criado se falhar): login com perfis, base visual completa, nenhum arquivo a sobrescrever, e `auth.module.ts` e `prisma-user.repository.ts` ainda iguais aos da `config-auth`, porque são trocados.
-2. Copia `assets/module`, `assets/backend`, `assets/frontend` e, com Vitest, `assets/frontend-tests`; troca os dois arquivos de `assets/replace`; acrescenta os exports do módulo, o item no menu e o script `user:admin`.
+1. **Pré-verificação** (nada é criado se falhar): login com perfis, base visual completa, nenhum arquivo a sobrescrever, e `auth.module.ts` e o repositório de usuários (`sql-user.repository.ts` ou `prisma-user.repository.ts`) ainda iguais aos da `config-auth`, porque são trocados.
+2. Copia `assets/module`, `assets/backend`, `assets/frontend`, a pasta do banco do projeto (`assets/sql` ou `assets/prisma`) e, com Vitest, `assets/frontend-tests`; troca os dois arquivos de `assets/replace`; acrescenta os exports do módulo, o item no menu e o script `user:admin`.
 3. Acrescenta a seção "Usuários" ao `README.md` do projeto.
 4. Confere cada arquivo.
 5. Liga o banco e roda build, lint, tipos e testes, inclusive com o banco.
@@ -52,6 +52,6 @@ Não há migração: a coluna do perfil já vem com a `config-auth`.
 
 ## Mudar os templates
 
-O único placeholder é `__NAMESPACE__`. Os arquivos de `assets/replace` são os da `config-auth` com acréscimos: **se mudar um lá, mude aqui também**. Depois, rode a skill num projeto novo.
+O único placeholder é `__NAMESPACE__`. Os arquivos de `assets/replace` são os da `config-auth` com acréscimos: **se mudar um lá, mude aqui também**. O que mudar em `sql` vale para `prisma`, e o contrário. O reconhecimento do banco vem de `config-auth/scripts/database.mjs`. Depois, rode a skill num projeto novo.
 
 `README.md` nesta pasta é o guia para pessoas. Sempre que mudar este `SKILL.md`, o script ou os templates, atualize-o no mesmo commit, com uma linha em "Histórico de mudanças".

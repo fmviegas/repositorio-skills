@@ -35,3 +35,4 @@ Diferente das outras skills, esta não tem script: entender uma entidade exige l
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão, para o Prisma 8. Baseada na `backend-prisma-sync-module` do projeto de referência, com campos únicos, id `Uuid`, SQL mostrado antes de aplicar e sem `deletedAt` |
 | 2026-12-26 | `(este commit)` | Regra dos índices: só para buscas que existem no domínio, sem repetir os de `@id`, `@unique` e `@relation` |
+| 2026-12-28 | `(este commit)` | A descrição aponta a skill equivalente para projetos da [`config-sql`](../config-sql/README.md) |

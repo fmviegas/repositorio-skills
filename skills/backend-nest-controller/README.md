@@ -7,7 +7,7 @@ Skill que cria as **rotas HTTP** de um caso de uso no backend, protegidas por lo
 ## Pré-requisitos
 
 - O caso de uso, da [`module-use-case`](../module-use-case/README.md).
-- O repositório com o banco, da [`backend-prisma-repository`](../backend-prisma-repository/README.md).
+- O repositório com o banco, da [`backend-sql-repository`](../backend-sql-repository/README.md) ou da [`backend-prisma-repository`](../backend-prisma-repository/README.md).
 - Para rotas protegidas, o login da [`config-auth`](../config-auth/README.md). Sem ele as rotas ficam abertas, e a skill avisa.
 
 ## Como usar
@@ -42,3 +42,4 @@ cria as rotas de produto: qualquer um lista, só quem está logado cria e altera
 | 2026-12-26 | `(este commit)` | Primeira versão. Baseada na skill de mesmo nome do curso, com login por cookie no lugar de JWT e testes automáticos além do arquivo `.http` |
 | 2026-12-26 | `(este commit)` | Num projeto sem login, oferece a `config-auth` |
 | 2026-12-28 | `(este commit)` | Rotas só para administradores, com o `@Roles()` da [`config-users`](../config-users/README.md) |
+| 2026-12-28 | `(este commit)` | Indica as skills de SQL escrito à mão, da [`config-sql`](../config-sql/README.md) |

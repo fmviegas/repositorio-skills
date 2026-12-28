@@ -1,16 +1,18 @@
 ---
 name: backend-nest-controller
-description: Cria ou altera as rotas HTTP do backend NestJS que expõem os casos de uso de um módulo (como POST /products para CreateProduct) - controller fino, casos de uso registrados no módulo Nest, rota protegida por login ou pública, testes das respostas (401, 404, 409, 422) e um arquivo .integration.http para testar à mão. Use sempre que o usuário pedir para criar uma rota, um endpoint, um controller ou uma API, ou para expor um caso de uso por HTTP. Não cria o caso de uso (use module-use-case) nem o repositório (use backend-prisma-repository).
+description: Cria ou altera as rotas HTTP do backend NestJS que expõem os casos de uso de um módulo (como POST /products para CreateProduct) - controller fino, casos de uso registrados no módulo Nest, rota protegida por login ou pública, testes das respostas (401, 404, 409, 422) e um arquivo .integration.http para testar à mão. Use sempre que o usuário pedir para criar uma rota, um endpoint, um controller ou uma API, ou para expor um caso de uso por HTTP. Não cria o caso de uso (use module-use-case) nem o repositório (use backend-sql-repository ou backend-prisma-repository).
 ---
 
 # backend-nest-controller
 
 **Comece lendo os exemplos**, compilados e testados (`@loja` é o escopo do exemplo): [`product.controller.ts`](references/product.controller.ts), [`catalog.module.ts`](references/catalog.module.ts), [`product.controller.spec.ts`](references/product.controller.spec.ts) e [`product.integration.http`](references/product.integration.http).
 
+Os exemplos são de um projeto com o Prisma. Num da `config-sql` (`src/database/database.service.ts` existe), só mudam os nomes: `PrismaModule`, de `prisma/prisma.module.js`, vira `DatabaseModule`, de `database/database.module.js`; `PrismaProductRepository`, de `prisma-product.repository.js`, vira `SqlProductRepository`, de `sql-product.repository.js`. O mesmo vale para o `auth-app.ts`.
+
 ## Antes de começar
 
 1. **O caso de uso tem de existir** e estar exportado por `modules/<modulo>`. Se não, ofereça a `module-use-case`.
-2. **As implementações das dependências dele também**, em `apps/backend/src/modules/<modulo>/`. Se faltar, pare e ofereça a `backend-prisma-repository` ou a `backend-nest-provider`. Não crie versões provisórias.
+2. **As implementações das dependências dele também**, em `apps/backend/src/modules/<modulo>/`. Se faltar, pare e ofereça a `backend-sql-repository` (ou a `backend-prisma-repository`, se o projeto usa o Prisma) ou a `backend-nest-provider`. Não crie versões provisórias.
 3. **O projeto tem login?** Procure `AuthenticationModule` em `apps/backend/src`.
    - **Tem:** toda rota já exige login. Público é a exceção, com `@Public()`. Se o pedido não disser, deixe protegida e avise. Quem grava ou mostra dados de alguém nunca é público.
    - **Não tem:** as rotas ficam abertas. Avise o usuário antes de expor uma que grava dados e ofereça a `config-auth`. Não invente um guard. Nos exemplos, tire `@Public()`, `@CurrentUser()` e o login dos testes.

@@ -79,9 +79,10 @@ function canConnect(host, port) {
   });
 }
 
-/** Num projeto com a config-prisma, o servidor não sobe sem o banco, e a etapa 5 sobe o servidor. */
+/** Num projeto com a config-sql ou a config-prisma, o servidor não sobe sem o banco, e a etapa 5 sobe o servidor. */
 async function requireDatabase(backend) {
-  if (!fs.existsSync(path.join(backend, 'src', 'prisma', 'prisma.service.ts'))) return;
+  const services = ['database/database.service.ts', 'prisma/prisma.service.ts'];
+  if (!services.some((file) => fs.existsSync(path.join(backend, 'src', file)))) return;
   const envFile = path.join(backend, '.env');
   const env = fs.existsSync(envFile) ? parseEnv(fs.readFileSync(envFile, 'utf8')) : {};
   const value = process.env.DATABASE_URL ?? env.DATABASE_URL;

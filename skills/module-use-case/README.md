@@ -31,10 +31,11 @@ cria os casos de uso de alterar e listar produtos; só o dono altera
 
 O que os exemplos já protegem: ninguém escolhe o dono nem o id pela requisição, um item de outra pessoa responde como se não existisse, e um campo novo da entidade não aparece sozinho na resposta.
 
-Aqui ainda não há banco nem rota. Isso vem com a [`backend-prisma-tables`](../backend-prisma-tables/README.md), a [`backend-prisma-repository`](../backend-prisma-repository/README.md) e a [`backend-nest-controller`](../backend-nest-controller/README.md).
+Aqui ainda não há banco nem rota. Isso vem com a [`backend-sql-tables`](../backend-sql-tables/README.md), a [`backend-sql-repository`](../backend-sql-repository/README.md) (ou as duas do Prisma) e a [`backend-nest-controller`](../backend-nest-controller/README.md).
 
 ## Histórico de mudanças
 
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão. Junta as skills `module-use-case` e `module-repository` do curso, com conferência do dono, entrada e saída campo a campo, dois pedidos ao mesmo tempo e exemplos testados |
+| 2026-12-28 | `(este commit)` | Indica as skills de SQL escrito à mão, da [`config-sql`](../config-sql/README.md) |

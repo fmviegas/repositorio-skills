@@ -14,7 +14,8 @@ Estas partes entram no projeto quando a skill delas roda. Confira se já estão 
 | Parte | Skill | Já está no projeto se existir |
 |---|---|---|
 | Shared e filtro de erros | `config-shared` | `packages/shared` |
-| Banco (Postgres e Prisma 8) | `config-prisma` | `apps/backend/prisma.config.ts` |
+| Banco: Postgres com SQL escrito à mão (o padrão) | `config-sql` | `apps/backend/src/database/migrate.ts` |
+| Banco: Postgres com Prisma 8 (no lugar da `config-sql`, se foi pedido) | `config-prisma` | `apps/backend/prisma.config.ts` |
 | Login (sessão em cookie) | `config-auth` | `modules/auth` |
 | Menu e componentes | `config-frontend` | `apps/frontend/src/components/app-shell.tsx` |
 | Administradores e telas de usuários | `config-users` | `apps/backend/src/modules/auth/roles.ts` |

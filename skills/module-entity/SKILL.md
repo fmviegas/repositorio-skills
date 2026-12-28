@@ -1,6 +1,6 @@
 ---
 name: module-entity
-description: Cria ou altera uma entidade de domínio dentro de um módulo existente (como Product em modules/catalog) - monta as pastas model, provider e usecase quando o agregado é novo, escreve a classe que estende Entity do packages/shared com validação no construtor e normalização, e os testes de cada limite. Use sempre que o usuário pedir para criar, modelar ou completar uma entidade, um agregado ou uma classe de domínio, ou para acrescentar um campo ou uma regra numa entidade. Não cria caso de uso nem interface de repositório (use module-use-case) nem tabela no banco (use backend-prisma-tables).
+description: Cria ou altera uma entidade de domínio dentro de um módulo existente (como Product em modules/catalog) - monta as pastas model, provider e usecase quando o agregado é novo, escreve a classe que estende Entity do packages/shared com validação no construtor e normalização, e os testes de cada limite. Use sempre que o usuário pedir para criar, modelar ou completar uma entidade, um agregado ou uma classe de domínio, ou para acrescentar um campo ou uma regra numa entidade. Não cria caso de uso nem interface de repositório (use module-use-case) nem tabela no banco (use backend-sql-tables ou backend-prisma-tables).
 ---
 
 # module-entity
@@ -63,7 +63,7 @@ npm run build -w @<escopo>/<modulo>
 A entidade tem de ter 100% de cobertura. Isso é o mínimo, não a prova: o que conta são os limites.
 
 ## Ao terminar
-Diga os campos, os limites **que você escolheu**, o que não pode repetir e o resultado dos testes. Próximo passo: `module-use-case`. Se a tabela já existir e um campo mudou, avise que falta a `backend-prisma-tables`.
+Diga os campos, os limites **que você escolheu**, o que não pode repetir e o resultado dos testes. Próximo passo: `module-use-case`. Se a tabela já existir e um campo mudou, avise que falta a `backend-sql-tables` (ou `backend-prisma-tables`, se o projeto usa o Prisma).
 
 ## Nunca
 - Importar NestJS, Prisma ou outro framework em `modules/`.

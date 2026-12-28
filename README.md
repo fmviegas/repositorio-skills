@@ -13,10 +13,22 @@ Basta pedir ao Claude com as suas palavras. Para escolher a skill você mesmo, d
 | Ordem | Skill | Exemplo de pedido |
 |---|---|---|
 | 1 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | "cria o projeto loja com o namespace @loja" |
-| 2 | [`config-prisma`](skills/config-prisma/README.md) | "prepara o banco do projeto" |
+| 2 | [`config-sql`](skills/config-sql/README.md) | "prepara o banco do projeto" |
 | 3 | [`config-auth`](skills/config-auth/README.md) (se o projeto tiver login) | "adiciona o login neste projeto" |
 | 4 | [`config-frontend`](skills/config-frontend/README.md) | "adiciona o menu e os componentes no frontend" |
 | 5 | [`config-users`](skills/config-users/README.md) (se houver administradores) | "adiciona a administração de usuários" |
+
+#### SQL ou Prisma
+
+O padrão é **SQL escrito à mão**, que é o que usamos em produção. Para um protótipo com o Prisma, peça "prepara o banco com o Prisma" e troque três skills:
+
+| Passo | Com SQL (padrão) | Com o Prisma |
+|---|---|---|
+| 2 | [`config-sql`](skills/config-sql/README.md) | [`config-prisma`](skills/config-prisma/README.md) |
+| 9 | [`backend-sql-tables`](skills/backend-sql-tables/README.md) | [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) |
+| 10 | [`backend-sql-repository`](skills/backend-sql-repository/README.md) | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) |
+
+As outras servem aos dois, e o login reconhece sozinho qual o projeto usa. Escolha no começo: um projeto usa um só, e não há conversão automática. As regras de negócio, em `modules/`, são iguais nos dois casos.
 
 ### 2. Uma vez por módulo
 
@@ -30,8 +42,8 @@ Basta pedir ao Claude com as suas palavras. Para escolher a skill você mesmo, d
 |---|---|---|
 | 7 | [`module-entity`](skills/module-entity/README.md) | "cria a entidade Product no catalog, com código único, nome e preço" |
 | 8 | [`module-use-case`](skills/module-use-case/README.md) | "cria o caso de uso para cadastrar produto; o código não pode repetir" |
-| 9 | [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | "cria a tabela do Product" |
-| 10 | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | "implementa o ProductRepository com o Prisma" |
+| 9 | [`backend-sql-tables`](skills/backend-sql-tables/README.md) | "cria a tabela do Product" |
+| 10 | [`backend-sql-repository`](skills/backend-sql-repository/README.md) | "implementa o ProductRepository" |
 | 11 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | "cria as rotas de produto; só quem está logado cadastra" |
 | 12 | [`frontend-crud`](skills/frontend-crud/README.md) | "cria as telas de produtos, com busca por nome" |
 
@@ -57,7 +69,8 @@ Sem a `config-auth`, as rotas do backend ficam abertas para qualquer um. O login
 | [`config-project-fullstack`](skills/config-project-fullstack/README.md) | Cria do zero um monorepo Turborepo com Next.js (porta 3000) e NestJS (porta 4000), já com o `packages/shared` e a pasta `spec/` |
 | [`config-specs`](skills/config-specs/README.md) | Prepara um projeto, de qualquer stack, para descrever e aprovar cada funcionalidade antes de construir |
 | [`config-shared`](skills/config-shared/README.md) | Adiciona o `packages/shared` (entidade base, caso de uso, repositórios, erros e regras de validação) e o filtro de erros do backend |
-| [`config-prisma`](skills/config-prisma/README.md) | Prepara o banco do backend: Prisma 8, Postgres no Docker, conexão no NestJS e scripts `db:*` |
+| [`config-sql`](skills/config-sql/README.md) | Prepara o banco do backend: SQL escrito à mão, migrações em `.sql`, Postgres no Docker e scripts `db:*` |
+| [`config-prisma`](skills/config-prisma/README.md) | O mesmo, com o Prisma 8 no lugar do SQL |
 | [`config-auth`](skills/config-auth/README.md) | Adiciona cadastro e login: telas, rotas, tabelas, sessão em cookie e login obrigatório nas rotas do backend |
 | [`config-frontend`](skills/config-frontend/README.md) | Adiciona a base visual do frontend: menu lateral, painel, cores e componentes, ligada ao login se houver |
 | [`config-users`](skills/config-users/README.md) | Adiciona administradores: perfis de acesso, rotas e telas para cuidar dos usuários |
@@ -65,7 +78,9 @@ Sem a `config-auth`, as rotas do backend ficam abertas para qualquer um. O login
 | [`module-entity`](skills/module-entity/README.md) | Cria uma entidade de domínio, com validação e testes |
 | [`module-use-case`](skills/module-use-case/README.md) | Cria um caso de uso e a interface do repositório, com testes sem banco |
 | [`shared-validation-rule`](skills/shared-validation-rule/README.md) | Cria uma regra de validação reutilizável no `packages/shared` |
-| [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | Cria ou atualiza as tabelas de um módulo a partir das entidades dele |
+| [`backend-sql-tables`](skills/backend-sql-tables/README.md) | Cria ou atualiza as tabelas de um módulo a partir das entidades dele |
+| [`backend-sql-repository`](skills/backend-sql-repository/README.md) | Implementa uma interface de repositório com SQL, com testes num banco de verdade |
+| [`backend-prisma-tables`](skills/backend-prisma-tables/README.md) | Cria ou atualiza as tabelas, num projeto com o Prisma |
 | [`backend-prisma-repository`](skills/backend-prisma-repository/README.md) | Implementa uma interface de repositório com o Prisma, com testes num banco de verdade |
 | [`backend-nest-provider`](skills/backend-nest-provider/README.md) | Implementa a ligação com um serviço externo, com testes sem internet |
 | [`backend-nest-controller`](skills/backend-nest-controller/README.md) | Cria as rotas HTTP de um caso de uso, com testes |

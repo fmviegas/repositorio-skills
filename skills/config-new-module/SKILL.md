@@ -39,7 +39,7 @@ node <caminho-da-skill>/scripts/new-module.mjs --name <nome-do-modulo> --namespa
 node <caminho-da-skill>/scripts/new-nest-module.mjs --name <nome-do-modulo> [--project <raiz-do-monorepo>]
 ```
 
-O passo 1 evita ficar com o trabalho pela metade: um nome como `config` serve em `modules/`, mas colide com o `ConfigModule` no backend. Se ele falhar só porque falta `npm install`, rode o `npm install` na raiz e repita. Se for porque o banco não responde (projetos com a `config-prisma`), rode `npm run db:start -w apps/backend` e repita; se o Docker estiver fechado, peça ao usuário para abri-lo.
+O passo 1 evita ficar com o trabalho pela metade: um nome como `config` serve em `modules/`, mas colide com o `ConfigModule` no backend. Se ele falhar só porque falta `npm install`, rode o `npm install` na raiz e repita. Se for porque o banco não responde (projetos com a `config-sql` ou a `config-prisma`), rode `npm run db:start -w apps/backend` e repita; se o Docker estiver fechado, peça ao usuário para abri-lo.
 
 Opções do `new-module.mjs`:
 
@@ -74,7 +74,7 @@ Código de saída `0` e a linha final `SUCCESS:` significam que o módulo foi cr
 
 Opções: `--name` (obrigatório), `--project`, `--check` (só a pré-verificação) e `--skip-verify` (pula o build e a chamada ao endpoint; só se o usuário pedir).
 
-1. **Pré-verificação:** nome válido; `apps/backend/src/app.module.ts` existe; Nest CLI instalado; a pasta do módulo, o nome da classe no `app.module.ts` e a rota `/<nome>` ainda não estão em uso. Se o backend usa o Prisma (`src/prisma/prisma.service.ts`), o banco da `DATABASE_URL` precisa responder, porque a etapa 5 sobe o servidor; com `--skip-verify`, não confere.
+1. **Pré-verificação:** nome válido; `apps/backend/src/app.module.ts` existe; Nest CLI instalado; a pasta do módulo, o nome da classe no `app.module.ts` e a rota `/<nome>` ainda não estão em uso. Se o backend tem banco (`src/database/database.service.ts` ou `src/prisma/prisma.service.ts`), o banco da `DATABASE_URL` precisa responder, porque a etapa 5 sobe o servidor; com `--skip-verify`, não confere.
 2. Roda `nest generate module modules/<nome>` e `nest generate controller modules/<nome> --no-spec`. É o próprio Nest CLI que registra o controller no módulo e o módulo no `AppModule`.
 3. Troca o controller vazio gerado pelo template `assets-nest/controller.ts`: `GET /<nome>` retorna `{ "message": "<nome> module is working" }`. Se o projeto tem login (algum arquivo do backend usa `AuthenticationModule.forRoot` ou `forRootAsync`), põe `@Public()` nessa rota, porque ali toda rota exige login por padrão.
 4. Confere os dois registros.

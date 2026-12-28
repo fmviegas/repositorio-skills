@@ -38,3 +38,4 @@ A skill não cria casos de uso nem tabelas. O próximo passo é a [`module-use-c
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão. Junta as skills `module-entity` e `module-aggregate` do curso, com validação no construtor, normalização, dinheiro em centavos e um exemplo testado. Não gera o CRUD pronto do `module-aggregate`, que não tinha regra nenhuma |
+| 2026-12-28 | `(este commit)` | Indica as skills de SQL escrito à mão, da [`config-sql`](../config-sql/README.md) |

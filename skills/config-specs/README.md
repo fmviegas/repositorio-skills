@@ -61,3 +61,4 @@ O `CLAUDE.md` do projeto ganha uma seção que aponta para `spec/`. Tudo vai par
 |---|---|---|
 | 2026-12-28 | `(este commit)` | Primeira versão, baseada no SDD do curso (`13-specs-sem-evidencias`). Diferenças: usa as nossas skills, espera a aprovação antes de construir, exige dizer como cada tarefa foi conferida, inclui a conferência das telas e serve para projetos de outras stacks |
 | 2026-12-28 | `(este commit)` | O modelo de cadastro usa a [`frontend-crud`](../frontend-crud/README.md) nas telas, e o contexto técnico cita a [`config-users`](../config-users/README.md) |
+| 2026-12-28 | `(este commit)` | O contexto técnico e o modelo de cadastro citam as skills de SQL, que são o padrão, e as do Prisma |

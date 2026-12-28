@@ -7,7 +7,7 @@ Skill que adiciona **cadastro e login** a um projeto: telas, rotas, tabelas e te
 ## Pré-requisitos
 
 - Projeto da [`config-project-fullstack`](../config-project-fullstack/README.md), que já vem com o shared.
-- Banco preparado pela [`config-prisma`](../config-prisma/README.md).
+- Banco preparado pela [`config-sql`](../config-sql/README.md) ou pela [`config-prisma`](../config-prisma/README.md). A skill reconhece qual.
 - Docker aberto.
 - De preferência, tudo commitado: assim você vê no git só o que o login mudou.
 
@@ -57,7 +57,7 @@ Todo usuário nasce com o perfil `user`. Para ter administradores e telas de usu
 |---|---|
 | `modules/auth` | Novo: usuário e casos de uso de cadastro e login |
 | `apps/backend/src/modules/auth` | Novo: rotas, sessões e limite de tentativas |
-| `apps/backend/src/prisma/auth.prisma` e `migrations/` | Tabelas `users` e `sessions` |
+| `apps/backend/migrations/` (e `src/prisma/auth.prisma`, com o Prisma) | Tabelas `users` e `sessions` |
 | `apps/backend/src/main.ts` e `src/common/configure-http.ts` | CORS com cookie e proteção contra outros sites |
 | `apps/backend/src/**/*.controller.ts` | `@Public()` nas rotas de status |
 | `apps/frontend/src` | As três telas; o idioma da página passa a `pt-BR` |
@@ -67,7 +67,7 @@ Todo usuário nasce com o perfil `user`. Para ter administradores e telas de usu
 
 | Mensagem | O que fazer |
 |---|---|
-| `rode antes a config-prisma` ou `config-shared` | Prepare essa parte primeiro |
+| `o backend não tem banco` ou `rode antes a config-shared` | Prepare essa parte primeiro |
 | `já existe um módulo auth` ou `parece já haver um login` | O projeto já tem login. A skill não substitui |
 | `há mudanças nas tabelas sem migração` | Crie e aplique essa migração, depois rode de novo |
 | `o main.ts não tem o "app.enableCors(...)"` | O arquivo foi alterado. Peça ajuda ao Claude para adaptar |
@@ -80,3 +80,4 @@ Todo usuário nasce com o perfil `user`. Para ter administradores e telas de usu
 | 2026-12-26 | `(este commit)` | Primeira versão, com o login do `meu-projeto`. Faz o papel da `spec-backend-auth-basic` do curso, com sessão em cookie no lugar de JWT, scrypt no lugar de bcrypt e as telas |
 | 2026-12-28 | `(este commit)` | O `SKILL.md` indica a [`config-frontend`](../config-frontend/README.md) no fim, para as telas com menu pedirem login |
 | 2026-12-28 | `(este commit)` | Cada usuário tem um perfil (`user` ou `admin`), que a [`config-users`](../config-users/README.md) usa. As chamadas à API saíram de `auth-api.ts` para `lib/api.ts`, que serve a todas as telas |
+| 2026-12-28 | `(este commit)` | Funciona também em projetos com SQL escrito à mão, da [`config-sql`](../config-sql/README.md), e reconhece sozinha qual banco o projeto usa |

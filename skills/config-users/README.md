@@ -70,3 +70,4 @@ Outros perfis, permissões por ação, convite por e-mail e registro de quem mud
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-28 | `(este commit)` | Primeira versão. Cobre a gestão de usuários do exemplo do curso, com perfis, encerramento de sessões e a proteção do último administrador |
+| 2026-12-28 | `(este commit)` | Funciona também em projetos da [`config-sql`](../config-sql/README.md). Corrigido um erro de tipo no teste das rotas, que os testes não acusavam |

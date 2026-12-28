@@ -19,7 +19,7 @@ O trabalho é feito por dois scripts determinísticos, um para cada parte. No fi
 
 - Um monorepo com `apps/frontend`, `apps/backend` e `workspaces` no `package.json` da raiz.
 - As dependências instaladas (`npm install` na raiz).
-- Em projetos com a `config-prisma`, o banco ligado (`npm run db:start -w apps/backend`): o servidor não sobe sem ele.
+- Em projetos com a `config-sql` ou a `config-prisma`, o banco ligado (`npm run db:start -w apps/backend`): o servidor não sobe sem ele.
 - Internet, porque o script do pacote instala dependências.
 
 As portas 3000 e 4000 **não** precisam estar livres: a verificação do endpoint usa outra porta.
@@ -145,7 +145,7 @@ Os scripts param no primeiro erro, com `FAILED at step N: <motivo>`. Se o erro f
 | `app.module.ts já usa o nome ConfigModule` | O nome colide com outro módulo do backend, como `config` ou `app` | Use outro nome |
 | `a rota /<nome> já é usada` | Já existe um controller com essa rota | Use outro nome |
 | `Nest CLI (@nestjs/cli) não está instalado` | Faltam as dependências do projeto | Rode `npm install` na raiz |
-| `o banco não responde em ...` | O projeto usa o Prisma e o banco está desligado | Rode `npm run db:start -w apps/backend` e repita |
+| `o banco não responde em ...` | O banco do projeto está desligado | Rode `npm run db:start -w apps/backend` e repita |
 | `falta a DATABASE_URL` | O backend não tem o `.env`, ou falta essa linha | Copie do `.env.example` |
 | Erro depois da etapa 1 | A criação parou no meio, e os arquivos ficam no lugar para você investigar | Leia o motivo antes de desfazer. A skill nunca apaga nada |
 
@@ -192,3 +192,4 @@ A skill mora no repositório `repositorio-skills`. Cada projeto que a usa tem um
 | 2026-12-25 | `(repositorio-skills)` | A skill sai de `novo-projeto/.agents/skills` e passa a morar em `repositorio-skills/skills`. Os commits das linhas anteriores são do repositório `novo-projeto`. |
 | 2026-12-26 | `(este commit)` | Em projetos com a `config-prisma`, a pré-verificação confere se o banco responde, em vez de falhar no fim com o módulo já criado. |
 | 2026-12-26 | `(este commit)` | Em projetos com login, o `GET /<nome>` sai com `@Public()`. |
+| 2026-12-28 | `(este commit)` | A conferência do banco vale também para projetos da `config-sql`. |

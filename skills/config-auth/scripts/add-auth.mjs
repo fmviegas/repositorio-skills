@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Adiciona cadastro e login a um monorepo com apps/frontend Next, apps/backend NestJS, packages/shared
-// e o Prisma 8 da config-prisma: módulo auth, tabelas users e sessions, rotas /auth/*, login
+// e o banco da config-sql ou da config-prisma: módulo auth, tabelas users e sessions, rotas /auth/*, login
 // obrigatório em todas as rotas e as telas /cadastro, /login e /conta.
 // Uso: node add-auth.mjs [--project <raiz>] [--skip-verify]
 
@@ -10,6 +10,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adaptNames, detectDatabase } from './database.mjs';
 
 const TOTAL = 10;
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,6 +21,7 @@ const OPEN_FRONTEND = path.join(SKILL, '..', 'config-frontend', 'assets', 'open'
 const BACKEND_DEPS = { '@nestjs/authentication': '^1.1.0', '@nestjs/throttler': '^6.8.0' };
 const VITEST = '^4.1.2';
 const MIGRATION = 'auth-create-users-and-sessions';
+const SQL_MIGRATION = 'create_users_and_sessions.sql';
 const FRONTEND_TESTS = ['vitest.config.ts', 'src/lib/form-errors.test.ts'];
 // O que o domínio usa do shared: um projeto com uma cópia antiga pode não ter.
 const SHARED_NAMES = [
@@ -205,12 +207,10 @@ const required = [
   [inFrontend('src/app/layout.tsx'), 'a skill precisa do frontend da config-project-fullstack'],
   [path.join(root, 'packages', 'shared', 'package.json'), 'rode antes a config-shared'],
   [inBackend('src/common/domain-error.filter.ts'), 'rode antes a config-shared'],
-  [inBackend('src/prisma/prisma.service.ts'), 'rode antes a config-prisma'],
-  [inBackend('src/prisma/errors.ts'), 'rode antes a config-prisma'],
-  [inBackend('prisma.config.ts'), 'rode antes a config-prisma'],
   [inBackend('src/common/cors-origins.ts'), 'a skill precisa do backend da config-project-fullstack'],
 ];
 for (const [file, hint] of required) if (!fs.existsSync(file)) refuse(`não encontrei ${file}: ${hint}.`);
+const database = detectDatabase(backendDir) ?? refuse('o backend não tem banco. Rode antes a config-sql (ou a config-prisma).');
 
 const namespace = /^(@[a-z0-9][a-z0-9._-]*)\/shared$/.exec(readJson(path.join(root, 'packages', 'shared', 'package.json')).name)?.[1];
 if (!namespace) refuse('o nome em packages/shared/package.json não é @<namespace>/shared.');
@@ -223,20 +223,30 @@ const backendPkg = readJson(inBackend('package.json'));
 const frontendPkg = readJson(inFrontend('package.json'));
 const backendDeps = { ...backendPkg.dependencies, ...backendPkg.devDependencies };
 if (backendPkg.type !== 'module') refuse('o backend não é ESM ("type": "module" em apps/backend/package.json).');
-if (!backendPkg.scripts?.['test:db']) refuse('o backend não tem o script test:db. Rode antes a config-prisma.');
+if (!backendPkg.scripts?.['test:db']) refuse('o backend não tem o script test:db. Rode antes a config-sql (ou a config-prisma).');
 const otherAuth = Object.keys(backendDeps).find((d) => d === '@nestjs/authentication' || /passport|@nestjs\/jwt|better-auth/.test(d));
 if (otherAuth) refuse(`o backend já tem ${otherAuth}: parece já haver um login.`);
 if (fs.existsSync(moduleDir) || fs.existsSync(inBackend('src/modules/auth'))) refuse('já existe um módulo auth. A skill nunca sobrescreve um módulo.');
-for (const rel of listFiles(inBackend('src/prisma')).filter((f) => f.endsWith('.prisma'))) {
-  const found = /^model\s+(User|Session)\b|@@map\("(users|sessions)"\)/m.exec(read(inBackend(`src/prisma/${rel}`)));
-  if (found) refuse(`src/prisma/${rel} já tem a tabela de usuários ou de sessões (${found[0]}).`);
+const [tablesDir, tablesExt, authTable] =
+  database === 'sql'
+    ? ['migrations', '.sql', /\bcreate\s+table\s+(if\s+not\s+exists\s+)?(\w+\.)?"?(users|sessions)\b/i]
+    : ['src/prisma', '.prisma', /^model\s+(User|Session)\b|@@map\("(users|sessions)"\)/m];
+if (!fs.existsSync(inBackend(tablesDir))) refuse(`não encontrei apps/backend/${tablesDir}.`);
+const tableFiles = listFiles(inBackend(tablesDir)).filter((f) => f.endsWith(tablesExt));
+for (const rel of tableFiles) {
+  const found = authTable.exec(read(inBackend(`${tablesDir}/${rel}`)));
+  if (found) refuse(`${tablesDir}/${rel} já tem a tabela de usuários ou de sessões (${found[0]}).`);
 }
+// Com SQL, a migração é um arquivo com o próximo número; com o Prisma, quem a cria é o db:plan.
+const sqlNumber = Math.max(0, ...tableFiles.map((f) => Number(/^(\d{4})_/.exec(f)?.[1] ?? 0))) + 1;
+const sqlMigration = `migrations/${String(sqlNumber).padStart(4, '0')}_${SQL_MIGRATION}`;
 
 // O frontend pode já ter testes com outra ferramenta: nesse caso, os desta skill não entram.
 const withFrontendTests = !frontendPkg.scripts?.test && !fs.existsSync(inFrontend('vitest.config.ts'));
 const templates = [
   ...listFiles(path.join(ASSETS, 'module')).map((rel) => [`module/${rel}`, path.join(moduleDir, rel)]),
   ...listFiles(path.join(ASSETS, 'backend')).map((rel) => [`backend/${rel}`, inBackend(rel)]),
+  ...listFiles(path.join(ASSETS, database)).map((rel) => [`${database}/${rel}`, inBackend(rel === SQL_MIGRATION ? sqlMigration : rel)]),
   ...listFiles(path.join(ASSETS, 'frontend'))
     .filter((rel) => withFrontendTests || !FRONTEND_TESTS.includes(rel))
     .map((rel) => [`frontend/${rel}`, inFrontend(rel)]),
@@ -283,9 +293,9 @@ if (!args.skipVerify) {
     refuse('o Docker não está rodando. Abra o Docker Desktop e rode de novo.');
   }
 }
-console.log(`projeto: ${root}\nmódulo:  ${namespace}/auth`);
+console.log(`projeto: ${root}\nmódulo:  ${namespace}/auth\nbanco:   ${database === 'sql' ? 'SQL escrito à mão' : 'Prisma'}`);
 
-const render = (rel) => read(path.join(ASSETS, rel)).replaceAll('__NAMESPACE__', namespace);
+const render = (rel) => adaptNames(read(path.join(ASSETS, rel)), database).replaceAll('__NAMESPACE__', namespace);
 const migrationsDir = inBackend('migrations/app');
 const migrations = () =>
   fs.existsSync(migrationsDir) ? fs.readdirSync(migrationsDir).filter((d) => /^\d{8}T\d{4}_/.test(d)) : [];
@@ -294,7 +304,9 @@ step('Conferir que as migrações atuais estão em dia');
 // Uma mudança de tabela ainda sem migração entraria na migração do login.
 // O contrato atual é gerado numa pasta temporária: o db:plan gravaria arquivos no projeto.
 const before = migrations();
-{
+if (database === 'sql') {
+  console.log('  com SQL, cada mudança de tabela já é uma migração: nada a conferir');
+} else {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'add-auth-'));
   const r = spawnSync(`npx prisma contract emit --output-path "${out}"`, { cwd: backendDir, encoding: 'utf8', shell: true, env: cleanEnv() });
   const contractFile = path.join(out, 'contract.json');
@@ -355,8 +367,11 @@ if (fs.existsSync(readmeFile) && !/^## Login\b/m.test(read(readmeFile))) {
 } else console.log('  sem README.md, ou já com uma seção Login: nada a mudar');
 
 step('Criar a migração das tabelas users e sessions');
-run('npm', ['run', 'db:plan', '--', '--name', MIGRATION], backendDir);
-if (migrations().length !== before.length + 1) fail('a migração não foi criada em apps/backend/migrations/app');
+if (database === 'sql') console.log(`  apps/backend/${sqlMigration}`);
+else {
+  run('npm', ['run', 'db:plan', '--', '--name', MIGRATION], backendDir);
+  if (migrations().length !== before.length + 1) fail('a migração não foi criada em apps/backend/migrations/app');
+}
 
 step('Conferir os arquivos');
 for (const [rel, dest] of templates) if (read(dest) !== render(rel)) fail(`${path.relative(root, dest)} difere do template`);

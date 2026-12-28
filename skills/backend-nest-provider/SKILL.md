@@ -1,6 +1,6 @@
 ---
 name: backend-nest-provider
-description: Implementa no backend NestJS uma interface de serviço definida num módulo de domínio (modules/<modulo>/src/**/provider/*.provider.ts), como envio de e-mail, consulta de CEP, pagamento, armazenamento de arquivos ou hash - com tempo limite, configuração pelo .env, conferência da resposta, erros claros, registro no módulo Nest e testes sem internet. Use sempre que o usuário pedir para implementar ou ligar um provider, um serviço externo ou uma API de terceiros no backend. Não implementa repositórios (use backend-prisma-repository).
+description: Implementa no backend NestJS uma interface de serviço definida num módulo de domínio (modules/<modulo>/src/**/provider/*.provider.ts), como envio de e-mail, consulta de CEP, pagamento, armazenamento de arquivos ou hash - com tempo limite, configuração pelo .env, conferência da resposta, erros claros, registro no módulo Nest e testes sem internet. Use sempre que o usuário pedir para implementar ou ligar um provider, um serviço externo ou uma API de terceiros no backend. Não implementa repositórios (use backend-sql-repository ou backend-prisma-repository).
 ---
 
 # backend-nest-provider

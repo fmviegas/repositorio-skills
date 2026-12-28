@@ -2,6 +2,8 @@
 
 Skill que prepara o **banco de dados** do backend de um monorepo criado com a [`config-project-fullstack`](../config-project-fullstack/README.md): Prisma 8, Postgres 18 no Docker e a conexão no NestJS.
 
+**O padrão dos nossos projetos é a [`config-sql`](../config-sql/README.md)**, com SQL escrito à mão. Use esta para protótipos. Cada projeto usa um dos dois, do começo ao fim: não há conversão automática.
+
 O trabalho é feito por um script determinístico. No final, ele **verifica de verdade**: sobe o banco, roda build, lint e testes, e confirma que o servidor conecta.
 
 A skill não cria tabelas nem repositórios. Para isso, use depois a [`backend-prisma-tables`](../backend-prisma-tables/README.md) e a [`backend-prisma-repository`](../backend-prisma-repository/README.md).
@@ -17,7 +19,7 @@ A skill não cria tabelas nem repositórios. Para isso, use depois a [`backend-p
 
 ## Como usar
 
-Peça ao Claude: `configura o banco no projeto loja-online`. Ou rode na raiz do projeto:
+Peça ao Claude: `configura o banco com o Prisma no projeto loja-online`. Ou rode na raiz do projeto:
 
 ```bash
 node D:/Projetos/repositorio-skills/skills/config-prisma/scripts/add-prisma.mjs
@@ -82,3 +84,4 @@ Quem clonar o projeto: copie o `.env.example` para `.env` e rode `db:start` e `d
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão: Prisma 8.0, Postgres 18, `PrismaService`, scripts `db:*` e `test:db`. Baseada na ideia da `config-prisma` do projeto de referência, reescrita para o Prisma 8, ESM e Windows |
 | 2026-12-26 | `(este commit)` | Os testes com banco entram no `ci.yml` do projeto |
+| 2026-12-28 | `(este commit)` | Deixa de ser o padrão: sem pedido do Prisma, vale a [`config-sql`](../config-sql/README.md) |

@@ -50,8 +50,8 @@ Execução: `spec/shared/como-executar.md`.
 
 ### Backend
 
-- [ ] Criar a tabela com a skill `backend-prisma-tables` e aplicar a migração.
-- [ ] Implementar o repositório com a skill `backend-prisma-repository`: os testes passam com o banco de verdade.
+- [ ] Criar a tabela com a skill `backend-sql-tables` (`backend-prisma-tables`, se o projeto usa o Prisma) e aplicar a migração.
+- [ ] Implementar o repositório com a skill `backend-sql-repository` (`backend-prisma-repository`, se o projeto usa o Prisma): os testes passam com o banco de verdade.
 - [ ] Criar as rotas em `/{{rota}}` com a skill `backend-nest-controller`: há teste para o sucesso e para cada erro, e quem não pode é recusado.
 
 ### Frontend

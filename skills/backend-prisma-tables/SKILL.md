@@ -1,6 +1,6 @@
 ---
 name: backend-prisma-tables
-description: Cria ou atualiza as tabelas do banco de um módulo a partir das entidades dele, com Prisma 8 - lê as classes que estendem Entity em modules/<modulo>, escreve apps/backend/src/prisma/<modulo>.prisma com tipos, campos únicos e nomes de tabela no plural, gera a migração, mostra o SQL e aplica no banco de desenvolvimento. Use sempre que o usuário pedir para criar a tabela de uma entidade, sincronizar um módulo ou entidade com o banco ou com o Prisma, gerar uma migração, ou quando uma entidade mudou e o banco precisa acompanhar. Exige um projeto já preparado pela config-prisma. Não cria repositórios (use backend-prisma-repository).
+description: Cria ou atualiza as tabelas do banco de um módulo a partir das entidades dele, com Prisma 8 - lê as classes que estendem Entity em modules/<modulo>, escreve apps/backend/src/prisma/<modulo>.prisma com tipos, campos únicos e nomes de tabela no plural, gera a migração, mostra o SQL e aplica no banco de desenvolvimento. Use sempre que o usuário pedir para criar a tabela de uma entidade, sincronizar um módulo ou entidade com o banco ou com o Prisma, gerar uma migração, ou quando uma entidade mudou e o banco precisa acompanhar. Exige um projeto já preparado pela config-prisma. Não cria repositórios (use backend-prisma-repository). Em projetos da config-sql, use backend-sql-tables.
 ---
 
 # backend-prisma-tables

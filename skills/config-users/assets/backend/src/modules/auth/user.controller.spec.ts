@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { NotFoundError, type Page, type PageRequest } from '__NAMESPACE__/shared';
-import type { User, UserAdminRepository } from '__NAMESPACE__/auth';
+import type { User, UserAdminRepository, UserFilter } from '__NAMESPACE__/auth';
 import {
   InMemoryUsers,
   createAuthApp,
@@ -23,7 +23,10 @@ class InMemoryUserAdmin extends InMemoryUsers implements UserAdminRepository {
     this.saved.splice(index, 1);
   }
 
-  findPage({ page, size }: PageRequest<User>): Promise<Page<User>> {
+  findPage({
+    page,
+    size,
+  }: PageRequest<User, UserFilter>): Promise<Page<User>> {
     const items = [...this.saved];
     const total = items.length;
     return Promise.resolve({ items, page, size, total, totalPages: 1 });

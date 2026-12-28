@@ -1,6 +1,6 @@
 ---
 name: module-use-case
-description: Cria ou altera um caso de uso num módulo de domínio existente (como CreateProduct em modules/catalog), junto com o que ele precisa - a interface do repositório, com os contratos do packages/shared, as interfaces de serviços externos e um repositório em memória para os testes. Use sempre que o usuário pedir para criar um caso de uso, uma operação ou regra de negócio (cadastrar, alterar, remover, listar, buscar), um CRUD no domínio, ou uma interface ou contrato de repositório. Não cria a entidade (use module-entity), a implementação com banco (use backend-prisma-repository) nem a rota HTTP (use backend-nest-controller).
+description: Cria ou altera um caso de uso num módulo de domínio existente (como CreateProduct em modules/catalog), junto com o que ele precisa - a interface do repositório, com os contratos do packages/shared, as interfaces de serviços externos e um repositório em memória para os testes. Use sempre que o usuário pedir para criar um caso de uso, uma operação ou regra de negócio (cadastrar, alterar, remover, listar, buscar), um CRUD no domínio, ou uma interface ou contrato de repositório. Não cria a entidade (use module-entity), a implementação com banco (use backend-sql-repository ou backend-prisma-repository) nem a rota HTTP (use backend-nest-controller).
 ---
 
 # module-use-case
@@ -28,7 +28,7 @@ Um caso de uso é **uma operação** da aplicação. Esta skill cria também as 
 ### 1. A interface do repositório: `provider/<entidade>.repository.ts`
 - Componha com `CreateRepository`, `UpdateRepository`, `DeleteRepository`, `FindByIdRepository` e `FindPageRepository` do shared. **Só o que os casos de uso usam**; `CrudRepository` só se usar tudo.
 - Buscas próprias devolvem `null` quando não encontram: `findBySku(sku): Promise<Product | null>`.
-- Escreva no comentário **os erros prometidos**, com o código: a `backend-prisma-repository` vai implementar o que estiver escrito ali.
+- Escreva no comentário **os erros prometidos**, com o código: a `backend-sql-repository` (ou a do Prisma) vai implementar o que estiver escrito ali.
 - Serviço externo (e-mail, hash, CEP) é outra interface: `provider/<nome>.provider.ts`. Ela fala do domínio, sem citar biblioteca nem HTTP.
 - Exporte em `provider/index.ts` com `export type`.
 
@@ -61,7 +61,7 @@ npm run build -w @<escopo>/<modulo>
 100% de cobertura no caso de uso. Para conferir que os testes valem, tire uma proteção (a do dono, por exemplo) e veja um teste falhar; depois desfaça.
 
 ## Ao terminar
-Diga o que cada caso de uso faz, os erros que lança, as interfaces criadas e **o que você supôs**. Próximos passos, nesta ordem: `backend-prisma-tables`, `backend-prisma-repository`, `backend-nest-provider` (se houver serviço externo) e `backend-nest-controller`.
+Diga o que cada caso de uso faz, os erros que lança, as interfaces criadas e **o que você supôs**. Próximos passos, nesta ordem: `backend-sql-tables` e `backend-sql-repository` (ou `backend-prisma-tables` e `backend-prisma-repository`, se o projeto usa o Prisma), `backend-nest-provider` (se houver serviço externo) e `backend-nest-controller`.
 
 ## Nunca
 - Importar NestJS, Prisma ou HTTP em `modules/`.

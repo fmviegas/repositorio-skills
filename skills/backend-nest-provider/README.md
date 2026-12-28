@@ -28,10 +28,11 @@ Se o serviço pedir uma chave, a skill diz o nome da variável, e **você** a co
 
 Se o serviço demorar, cair ou responder algo estranho, a API responde 503, e o motivo fica só no log.
 
-Para repositórios, use a [`backend-prisma-repository`](../backend-prisma-repository/README.md).
+Para repositórios, use a [`backend-sql-repository`](../backend-sql-repository/README.md) ou, com o Prisma, a [`backend-prisma-repository`](../backend-prisma-repository/README.md).
 
 ## Histórico de mudanças
 
 | Data | Commit | Mudança |
 |---|---|---|
 | 2026-12-26 | `(este commit)` | Primeira versão. Baseada na `backend-provider-implementation` do curso, com tempo limite, conferência da resposta e testes sem internet. O exemplo de bcrypt saiu: o login usa o scrypt do `@nestjs/authentication` |
+| 2026-12-28 | `(este commit)` | Indica as skills de SQL escrito à mão, da [`config-sql`](../config-sql/README.md) |

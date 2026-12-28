@@ -40,3 +40,4 @@ A skill não altera o domínio, não cria tabelas e não cria endpoints.
 | 2026-12-26 | `(este commit)` | O aviso sobre o CI só aparece se o `ci.yml` não rodar o `test:db` |
 | 2026-12-26 | `(este commit)` | Regras e testes para campo opcional, `Decimal` e mais de um campo único, que faltaram ao testar a skill com um `Product` |
 | 2026-12-26 | `(este commit)` | O teste de exemplo confere também a mensagem do valor repetido |
+| 2026-12-28 | `(este commit)` | A descrição aponta a skill equivalente para projetos da [`config-sql`](../config-sql/README.md) |

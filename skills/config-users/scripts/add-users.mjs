@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adaptNames, detectDatabase } from '../../config-auth/scripts/database.mjs';
 
 const TOTAL = 5;
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +71,8 @@ const dirs = {
   frontend: path.join(root, 'apps', 'frontend'),
 };
 dirs['frontend-tests'] = dirs.frontend;
+dirs.sql = dirs.backend;
+dirs.prisma = dirs.backend;
 const at = (part, rel) => path.join(dirs[part], rel);
 
 const required = [
@@ -82,7 +85,8 @@ for (const [file, hint] of required) if (!fs.existsSync(file)) refuse(`não enco
 
 const namespace = /^(@[a-z0-9][a-z0-9._-]*)\/shared$/.exec(readJson(path.join(root, 'packages', 'shared', 'package.json')).name)?.[1];
 if (!namespace) refuse('o nome em packages/shared/package.json não é @<namespace>/shared.');
-const renderText = (text) => text.replaceAll('__NAMESPACE__', namespace);
+const database = detectDatabase(dirs.backend) ?? refuse('o backend não tem o banco da config-sql nem o da config-prisma.');
+const renderText = (text) => adaptNames(text, database).replaceAll('__NAMESPACE__', namespace);
 const render = (rel) => renderText(read(path.join(ASSETS, rel)));
 
 if (!read(at('module', 'src/user/model/user.entity.ts')).includes('USER_ROLES')) {
@@ -94,7 +98,7 @@ for (const rel of ['components/reset-on-leave.tsx', 'components/ui/load-error.ts
 
 const frontendPkg = readJson(at('frontend', 'package.json'));
 const withTests = Boolean({ ...frontendPkg.dependencies, ...frontendPkg.devDependencies }.vitest);
-const templates = ['module', 'backend', 'frontend', ...(withTests ? ['frontend-tests'] : [])].flatMap((part) =>
+const templates = ['module', 'backend', database, 'frontend', ...(withTests ? ['frontend-tests'] : [])].flatMap((part) =>
   listFiles(path.join(ASSETS, part)).map((rel) => [`${part}/${rel}`, at(part, rel)]),
 );
 for (const [, dest] of templates) {
@@ -103,13 +107,14 @@ for (const [, dest] of templates) {
 
 const edits = new Map();
 // Só troca um arquivo que ainda é o da config-auth: o que o projeto mudou não se perde.
-for (const rel of listFiles(path.join(ASSETS, 'replace', 'backend'))) {
+const replaced = ['backend', database].flatMap((part) => listFiles(path.join(ASSETS, 'replace', part)).map((rel) => [part, rel]));
+for (const [part, rel] of replaced) {
   const file = at('backend', rel);
-  const original = renderText(read(path.join(AUTH, 'backend', rel)));
+  const original = renderText(read(path.join(AUTH, part, rel)));
   if (!fs.existsSync(file) || !sameText(read(file), original)) {
     refuse(`apps/backend/${rel} não é mais o da config-auth, e a skill precisa trocá-lo. Peça ao Claude para juntar as mudanças à mão, a partir de assets/replace.`);
   }
-  edits.set(file, render(`replace/backend/${rel}`));
+  edits.set(file, render(`replace/${part}/${rel}`));
 }
 function append(file, lines) {
   const text = read(file);

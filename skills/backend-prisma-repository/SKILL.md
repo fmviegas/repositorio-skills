@@ -1,6 +1,6 @@
 ---
 name: backend-prisma-repository
-description: Implementa no backend NestJS, com Prisma 8, uma interface de repositório definida num módulo de domínio (ex.: UserRepository em modules/auth) - cria apps/backend/src/modules/<modulo>/prisma-<nome>.repository.ts, converte valor repetido em ConflictError (409) e id inexistente em NotFoundError (404), registra a classe no módulo Nest e escreve testes que rodam num banco Postgres de verdade. Use sempre que o usuário pedir para implementar, criar ou ligar um repositório ao banco, ao Prisma ou ao Postgres, ou para salvar ou buscar uma entidade no banco. Exige a config-prisma e a tabela já criada (backend-prisma-tables).
+description: Implementa no backend NestJS, com Prisma 8, uma interface de repositório definida num módulo de domínio (ex.: UserRepository em modules/auth) - cria apps/backend/src/modules/<modulo>/prisma-<nome>.repository.ts, converte valor repetido em ConflictError (409) e id inexistente em NotFoundError (404), registra a classe no módulo Nest e escreve testes que rodam num banco Postgres de verdade. Use sempre que o usuário pedir para implementar, criar ou ligar um repositório ao banco, ao Prisma ou ao Postgres, ou para salvar ou buscar uma entidade no banco. Exige a config-prisma e a tabela já criada (backend-prisma-tables). Em projetos da config-sql, use backend-sql-repository.
 ---
 
 # backend-prisma-repository
